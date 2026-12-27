@@ -3,8 +3,8 @@ uvicorn[standard]==0.34.0
 sqlalchemy==2.0.36
 pydantic==2.10.4
 pydantic-settings==2.7.0
-python-jose[cryptography]==3.3.0
-cryptography==44.0.1
+python-jose[cryptography]==3.5.0
+cryptography==50.0.0
 boto3==1.35.90
 azure-identity==1.19.0
 azure-mgmt-compute==32.0.0
@@ -17,6 +17,6 @@ google-cloud-storage==2.19.0
 google-auth==2.36.0
 psycopg2-binary==2.9.10
 httpx==0.28.1
-pytest==8.3.4
-python-multipart==0.0.20
+pytest==9.0.3
+python-multipart==0.0.31
 python3-saml==1.16.0
