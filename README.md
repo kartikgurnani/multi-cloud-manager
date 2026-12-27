@@ -81,6 +81,7 @@ React SPA ──► FastAPI ──► Tenant / User / CloudAccount services
 | `backend/` | FastAPI API, SQLAlchemy models, provider adapters, tests |
 | `frontend/` | React + TypeScript + Vite SPA (Login + SAML callback, Compute, Storage & Networking dashboards, Tenants, Cloud Accounts) |
 | `docs/` | Architecture, Compute Engine, Storage, Networking & SAML SSO docs |
+| `docs/presentations/` | Slide decks — e.g. [SAML SSO & PR #4 slides](docs/presentations/saml-sso-pr4-slides.pptx) |
 | `docker-compose.yml` | One-command local stack (Postgres + backend + frontend) |
 
 ## Prerequisites
