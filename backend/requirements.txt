@@ -9,8 +9,12 @@ boto3==1.35.90
 azure-identity==1.19.0
 azure-mgmt-compute==32.0.0
 azure-mgmt-resource==23.1.0
+azure-storage-blob==12.24.0
+azure-mgmt-storage==21.2.0
 google-cloud-compute==1.29.0
+google-cloud-storage==2.19.0
 google-auth==2.36.0
 psycopg2-binary==2.9.10
 httpx==0.28.1
 pytest==8.3.4
+python-multipart==0.0.20

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, setToken } from "./api";
 import ComputeDashboard from "./pages/ComputeDashboard";
+import StorageDashboard from "./pages/StorageDashboard";
 import CloudAccountsPage from "./pages/CloudAccountsPage";
 import TenantsPage from "./pages/TenantsPage";
 
@@ -32,10 +33,11 @@ export default function App() {
     <header><b>☁ Multi Cloud Manager</b>
       <nav>
         <button className={page === "compute" ? "active" : ""} onClick={() => setPage("compute")}>Compute Engine</button>
+        <button className={page === "storage" ? "active" : ""} onClick={() => setPage("storage")}>Storage</button>
         <button className={page === "accounts" ? "active" : ""} onClick={() => setPage("accounts")}>Cloud Accounts</button>
         <button className={page === "tenants" ? "active" : ""} onClick={() => setPage("tenants")}>Tenants</button>
         <button onClick={() => { setToken(""); localStorage.removeItem("mcm_token"); setAuthed(false); }}>Log out</button>
       </nav></header>
-    <main>{page === "compute" && <ComputeDashboard />}{page === "accounts" && <CloudAccountsPage />}{page === "tenants" && <TenantsPage />}</main>
+    <main>{page === "compute" && <ComputeDashboard />}{page === "storage" && <StorageDashboard />}{page === "accounts" && <CloudAccountsPage />}{page === "tenants" && <TenantsPage />}</main>
   </div>);
 }
