@@ -14,7 +14,7 @@ export default function CloudAccountsPage() {
   const [region, setRegion] = useState(""); const [creds, setCreds] = useState(PLACEHOLDER.aws);
   const [msg, setMsg] = useState("");
   const load = () => api.accounts().then(setAccounts).catch((e: any) => setMsg(String(e.message || e)));
-  useEffect(load, []);
+  useEffect(() => { load(); }, []);
   const submit = async (e: any) => {
     e.preventDefault();
     try {

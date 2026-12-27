@@ -2,28 +2,33 @@
 
 A multi-tenant control plane for managing cloud infrastructure across **AWS, Azure, and GCP** from a single dashboard.
 
-> **Current release scope:** Compute Engine segment — list, inspect, start, stop, reboot, and delete virtual machines across all three providers, with full tenant isolation.
+> **Current release scope:** Compute Engine + Storage segments — manage VMs and object storage across all three providers, with full tenant isolation.
 
 ## Features
 
-- **Native multi-cloud support** — first-class adapters for AWS EC2, Azure Virtual Machines, and Google Compute Engine (GCE)
+- **Native multi-cloud support** — first-class adapters for AWS (EC2, S3), Azure (VMs, Blob Storage), and Google Cloud (Compute Engine, Cloud Storage)
 - **Multi-tenancy built in** — organisations (tenants), per-tenant users & roles, strict data isolation on every query and API route
 - **Credential vault** — cloud credentials encrypted at rest (Fernet/AES) and never returned by the API
 - **Unified Compute Engine** — one normalised instance model (`provider`, `region/zone`, `status`, `size`, `public_ip`, tags…) regardless of the underlying cloud
-- **Audit log** — every mutating compute action is recorded per tenant
+- **Unified Storage** — one normalised bucket/object model across S3, Azure Blob containers, and GCS buckets, with presigned/SAS/signed URLs
+- **Audit log** — every mutating compute and storage action is recorded per tenant
 - **Connection testing** — verify an AWS/Azure/GCP account before saving it
 
 ## Architecture
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design, tenant-isolation model, and how to add a new provider or a new segment (Storage, Networking, IAM…).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design, tenant-isolation model, and how to add a new provider or a new segment (Networking, IAM…).
 
 ```
 React SPA ──► FastAPI ──► Tenant / User / CloudAccount services
                 │
-                ├── ProviderAdapter (base ABC)
+                ├── ComputeProvider (base ABC)
                 │     ├── AwsComputeProvider      (boto3 EC2)
                 │     ├── AzureComputeProvider    (azure-mgmt-compute)
                 │     └── GcpComputeProvider      (google-cloud-compute)
+                ├── StorageProvider (base ABC)
+                │     ├── AwsStorageProvider      (boto3 S3)
+                │     ├── AzureStorageProvider    (azure-storage-blob)
+                │     └── GcpStorageProvider      (google-cloud-storage)
                 └── CredentialVault (Fernet-encrypted credentials at rest)
                           │
                     PostgreSQL (tenants, users, cloud accounts, audit)
@@ -34,8 +39,8 @@ React SPA ──► FastAPI ──► Tenant / User / CloudAccount services
 | Path | What it is |
 |---|---|
 | `backend/` | FastAPI API, SQLAlchemy models, provider adapters, tests |
-| `frontend/` | React + TypeScript + Vite SPA (Compute dashboard, Tenants, Cloud Accounts) |
-| `docs/` | Architecture & Compute Engine segment docs |
+| `frontend/` | React + TypeScript + Vite SPA (Compute & Storage dashboards, Tenants, Cloud Accounts) |
+| `docs/` | Architecture, Compute Engine & Storage segment docs |
 | `docker-compose.yml` | One-command local stack (Postgres + backend + frontend) |
 
 ## Quick start
@@ -76,12 +81,14 @@ The backend defaults to SQLite when `DATABASE_URL` is unset, so it runs with zer
    Credentials are encrypted before storage. Use `POST /api/cloud-accounts/{id}/test` to verify them against the provider.
 3. **Open the Compute Engine segment** — the dashboard lists VMs from every account in your tenant. Filter by provider / region / status, search by name or IP, and start, stop, reboot, or delete instances. Every action is written to the audit log.
 
-Full endpoint list: `GET /docs` (Swagger UI) once the backend is running. Segment details: [docs/COMPUTE_ENGINE.md](docs/COMPUTE_ENGINE.md).
+4. **Open the Storage segment** — browse S3 buckets, Azure Blob containers, and GCS buckets in one view. Create/delete buckets, list objects by prefix, upload text or files, download objects, copy presigned URLs, and delete objects. Storage reuses the same cloud accounts and credential vault — no separate credentials to manage. Details: [docs/STORAGE.md](docs/STORAGE.md).
+
+Full endpoint list: `GET /docs` (Swagger UI) once the backend is running. Segment details: [docs/COMPUTE_ENGINE.md](docs/COMPUTE_ENGINE.md) · [docs/STORAGE.md](docs/STORAGE.md).
 
 ## Multi-tenancy model
 
 - Every user belongs to exactly one tenant (a user can be invited into others later via the `users` API).
-- Every cloud account, compute operation, and audit row carries a `tenant_id`.
+- Every cloud account, compute/storage operation, and audit row carries a `tenant_id`.
 - The API derives the tenant from the authenticated JWT — clients cannot read or mutate another tenant's data by guessing IDs; cross-tenant access returns `404`.
 - Roles: `owner` > `admin` > `member` > `viewer` (viewers are read-only).
 
@@ -89,7 +96,7 @@ Full endpoint list: `GET /docs` (Swagger UI) once the backend is running. Segmen
 
 - [x] Multi-tenancy, auth, credential vault
 - [x] Compute Engine segment (AWS EC2 · Azure VM · GCP GCE)
-- [ ] Storage segment (S3 / Azure Blob / GCS)
+- [x] Storage segment (S3 / Azure Blob / GCS)
 - [ ] Networking segment (VPC/VNET, security groups / NSGs / firewall rules)
 - [ ] Scheduled sync of instance inventory + cost roll-up per tenant
 - [ ] Terraform plan/apply preview per segment

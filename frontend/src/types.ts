@@ -2,3 +2,6 @@ export type Provider = "aws" | "azure" | "gcp";
 export interface Instance { id: string; provider: Provider; account_id: string; name: string; status: string; region: string; zone: string; size: string; public_ip: string; private_ip: string; tags: Record<string,string>; }
 export interface CloudAccount { id: string; tenant_id: string; provider: Provider; name: string; default_region: string; regions: string[]; status: string; }
 export interface Stats { total: number; running: number; stopped: number; by_provider: Record<string,number>; by_region: Record<string,number>; }
+export interface Bucket { id: string; provider: Provider; account_id: string; name: string; region: string; storage_class: string; created_at: string; }
+export interface StorageObject { key: string; bucket: string; provider: Provider; account_id: string; size_bytes: number; content_type: string; last_modified: string; etag: string; }
+export interface StorageStats { total_buckets: number; total_objects: number | null; by_provider: Record<string,number>; }
