@@ -14,6 +14,8 @@ class User(Base):
     full_name = Column(String, default="")
     hashed_password = Column(String, nullable=False)
     role = Column(Enum(Role), default=Role.member, nullable=False)
+    # "password" for email/password accounts; google|entra|okta|cisco for SAML SSO users
+    auth_provider = Column(String, default="password", nullable=False)
     is_active = Column(String, default="true")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     tenant = relationship("Tenant", back_populates="users")
