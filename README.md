@@ -1,0 +1,99 @@
+# Multi Cloud Manager
+
+A multi-tenant control plane for managing cloud infrastructure across **AWS, Azure, and GCP** from a single dashboard.
+
+> **Current release scope:** Compute Engine segment — list, inspect, start, stop, reboot, and delete virtual machines across all three providers, with full tenant isolation.
+
+## Features
+
+- **Native multi-cloud support** — first-class adapters for AWS EC2, Azure Virtual Machines, and Google Compute Engine (GCE)
+- **Multi-tenancy built in** — organisations (tenants), per-tenant users & roles, strict data isolation on every query and API route
+- **Credential vault** — cloud credentials encrypted at rest (Fernet/AES) and never returned by the API
+- **Unified Compute Engine** — one normalised instance model (`provider`, `region/zone`, `status`, `size`, `public_ip`, tags…) regardless of the underlying cloud
+- **Audit log** — every mutating compute action is recorded per tenant
+- **Connection testing** — verify an AWS/Azure/GCP account before saving it
+
+## Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design, tenant-isolation model, and how to add a new provider or a new segment (Storage, Networking, IAM…).
+
+```
+React SPA ──► FastAPI ──► Tenant / User / CloudAccount services
+                │
+                ├── ProviderAdapter (base ABC)
+                │     ├── AwsComputeProvider      (boto3 EC2)
+                │     ├── AzureComputeProvider    (azure-mgmt-compute)
+                │     └── GcpComputeProvider      (google-cloud-compute)
+                └── CredentialVault (Fernet-encrypted credentials at rest)
+                          │
+                    PostgreSQL (tenants, users, cloud accounts, audit)
+```
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `backend/` | FastAPI API, SQLAlchemy models, provider adapters, tests |
+| `frontend/` | React + TypeScript + Vite SPA (Compute dashboard, Tenants, Cloud Accounts) |
+| `docs/` | Architecture & Compute Engine segment docs |
+| `docker-compose.yml` | One-command local stack (Postgres + backend + frontend) |
+
+## Quick start
+
+### Option A — Docker Compose (recommended)
+
+```bash
+cp backend/.env.example backend/.env   # set SECRET_KEY + DATABASE_URL
+docker compose up --build
+# Frontend: http://localhost:5173   Backend: http://localhost:8000/docs
+```
+
+### Option B — Local development
+
+```bash
+# Backend
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # edit SECRET_KEY, DATABASE_URL
+uvicorn app.main:app --reload --port 8000
+
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev                     # http://localhost:5173
+```
+
+The backend defaults to SQLite when `DATABASE_URL` is unset, so it runs with zero infra for a first look. Use Postgres (as in `docker-compose.yml`) for real deployments.
+
+## Using it
+
+1. **Register** — `POST /api/auth/register` with `{"email": "...", "password": "...", "full_name": "..."}`. A personal tenant is created automatically and you become its `owner`.
+2. **Add a cloud account** — `POST /api/cloud-accounts` (scoped to your tenant):
+   - **AWS:** `access_key_id`, `secret_access_key`, optional `session_token`, `region`
+   - **Azure:** `tenant_id`, `client_id`, `client_secret`, `subscription_id`
+   - **GCP:** `service_account_info` (the full service-account JSON), `project_id`
+   Credentials are encrypted before storage. Use `POST /api/cloud-accounts/{id}/test` to verify them against the provider.
+3. **Open the Compute Engine segment** — the dashboard lists VMs from every account in your tenant. Filter by provider / region / status, search by name or IP, and start, stop, reboot, or delete instances. Every action is written to the audit log.
+
+Full endpoint list: `GET /docs` (Swagger UI) once the backend is running. Segment details: [docs/COMPUTE_ENGINE.md](docs/COMPUTE_ENGINE.md).
+
+## Multi-tenancy model
+
+- Every user belongs to exactly one tenant (a user can be invited into others later via the `users` API).
+- Every cloud account, compute operation, and audit row carries a `tenant_id`.
+- The API derives the tenant from the authenticated JWT — clients cannot read or mutate another tenant's data by guessing IDs; cross-tenant access returns `404`.
+- Roles: `owner` > `admin` > `member` > `viewer` (viewers are read-only).
+
+## Roadmap
+
+- [x] Multi-tenancy, auth, credential vault
+- [x] Compute Engine segment (AWS EC2 · Azure VM · GCP GCE)
+- [ ] Storage segment (S3 / Azure Blob / GCS)
+- [ ] Networking segment (VPC/VNET, security groups / NSGs / firewall rules)
+- [ ] Scheduled sync of instance inventory + cost roll-up per tenant
+- [ ] Terraform plan/apply preview per segment
+
+## License
+
+MIT — see [LICENSE](LICENSE).
