@@ -1,9 +1,55 @@
-MIT License
+Multi Cloud Manager Licence
+Copyright (c) 2026 Kartik Gurnani. All rights reserved.
 
-Copyright (c) 2026 Kartik Gurnani
+1. Ownership
+   This software, its source code, and all works derived from it are the
+   exclusive property of Kartik Gurnani ("the Owner"). Copyright and all
+   intellectual-property rights in the original code remain with the Owner
+   at all times. Nothing in this licence transfers ownership.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+2. Permissions granted to the public
+   Subject to the conditions in Section 3, any person may, free of charge:
+   (a) View, read, and study the source code;
+   (b) Use the software for personal, educational, evaluation, and
+       non-commercial purposes;
+   (c) Suggest modifications and improvements by opening issues and pull
+       requests, and — for the purpose of such a suggestion only — create
+       a fork and modify the code in that fork;
+   (d) Report bugs and share feedback.
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+3. Conditions
+   (a) Attribution: any permitted use, fork, or suggestion must retain the
+       copyright notice above and this licence text.
+   (b) No endorsement: this software must not be presented as endorsed by,
+       affiliated with, or originating from the Owner beyond accurate
+       attribution of authorship.
+   (c) Share-back of suggestions: by submitting a pull request, issue, or
+       patch, you agree that the Owner may use, modify, merge, and
+       commercialise that contribution without restriction or compensation,
+       and you grant the Owner a perpetual, worldwide, royalty-free licence
+       to do so. Contributions become part of the Owner's software.
+   (d) No warranty (see Section 6).
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+4. Modifications and revenue
+   All modifications to this software, and all revenue or other commercial
+   benefit arising from the use, modification, distribution, sublicensing,
+   or sale of this software or of any work derived from it, belong
+   exclusively to Kartik Gurnani. No commercial use, redistribution,
+   sublicensing, sale, or incorporation into a commercial product or
+   service is permitted without the prior express written permission of
+   the Owner.
+
+5. Contributions and forks
+   Forks are permitted solely for viewing, evaluation, and suggesting
+   improvements under Section 2. Any fork that is used commercially, or
+   distributed beyond suggesting improvements to this project, requires
+   the Owner's prior express written permission.
+
+6. Disclaimer of warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE OWNER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.

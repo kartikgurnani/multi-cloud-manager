@@ -103,4 +103,6 @@ Full endpoint list: `GET /docs` (Swagger UI) once the backend is running. Segmen
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Source-available under the [Multi Cloud Manager Licence](LICENSE) — © 2026 Kartik Gurnani. All rights reserved.
+
+Anyone may view, study, and use the code for personal, educational, evaluation, and non-commercial purposes, and may suggest improvements via issues and pull requests. All modifications and any revenue arising from the software or works derived from it belong exclusively to Kartik Gurnani; commercial use, redistribution, or sale requires prior written permission. See [LICENSE](LICENSE) for the full terms.
