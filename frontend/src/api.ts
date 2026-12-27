@@ -58,4 +58,9 @@ export const api = {
   sharedVpcStatus: (accountId: string, networkId: string) => req(`/networking/shared-vpc?${new URLSearchParams({ account_id: accountId, network_id: networkId })}`),
   attachSharedVpc: (account_id: string, network_id: string, service_id: string) => req("/networking/shared-vpc/attach", { method: "POST", body: JSON.stringify({ account_id, network_id, service_id }) }),
   detachSharedVpc: (account_id: string, network_id: string, service_id: string) => req("/networking/shared-vpc/detach", { method: "POST", body: JSON.stringify({ account_id, network_id, service_id }) }),
+  // SAML SSO (Google, Microsoft Entra ID, Okta, Cisco)
+  samlProviders: () => req("/auth/saml/providers"),
 };
+
+export const samlLoginUrl = (provider: string) => `${BASE}/api/auth/saml/${provider}/login`;
+export const getAuthProvider = () => sessionStorage.getItem("mcm_auth_provider") || "password";

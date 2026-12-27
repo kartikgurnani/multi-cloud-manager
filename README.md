@@ -48,6 +48,7 @@ A multi-tenant control plane for managing cloud infrastructure across **AWS, Azu
 - **Unified Networking + Shared VPC** — VPCs/VNets, subnets, routes, and firewall/security-group rules in one model, plus Shared VPC management (GCP host/service projects · AWS RAM sharing · Azure VNet peering)
 - **Audit log** — every mutating compute, storage, and network action is recorded per tenant
 - **Connection testing** — verify an AWS/Azure/GCP account before saving it
+- **Login-protected frontend + SAML SSO** — every dashboard action sits behind a session: email/password (self-registration creates your tenant) or SAML 2.0 SSO via Google Workspace, Microsoft Entra ID, Okta, or Cisco Duo, with just-in-time user provisioning (see [docs/SAML_SSO.md](docs/SAML_SSO.md))
 
 ## Architecture
 
@@ -78,8 +79,8 @@ React SPA ──► FastAPI ──► Tenant / User / CloudAccount services
 | Path | What it is |
 |---|---|
 | `backend/` | FastAPI API, SQLAlchemy models, provider adapters, tests |
-| `frontend/` | React + TypeScript + Vite SPA (Compute, Storage & Networking dashboards, Tenants, Cloud Accounts) |
-| `docs/` | Architecture, Compute Engine, Storage & Networking segment docs |
+| `frontend/` | React + TypeScript + Vite SPA (Login + SAML callback, Compute, Storage & Networking dashboards, Tenants, Cloud Accounts) |
+| `docs/` | Architecture, Compute Engine, Storage, Networking & SAML SSO docs |
 | `docker-compose.yml` | One-command local stack (Postgres + backend + frontend) |
 
 ## Prerequisites
@@ -177,6 +178,7 @@ Then open http://localhost:5173, register an account, and confirm you land on th
 
 ## Using it
 
+0. **Log in** — open the frontend (`http://localhost:5173`). You'll land on the login page; **no dashboard or action is reachable without a session**. Sign in with email/password (`POST /api/auth/login`, or **Create account + tenant** to register), or use an SSO button when your deployment has SAML configured — only IdPs present in the backend env render a button, so password login always works. The header shows how you signed in (`via password` / `via okta` / …). Setup per IdP: [docs/SAML_SSO.md](docs/SAML_SSO.md).
 1. **Register** — `POST /api/auth/register` with `{"email": "...", "password": "...", "full_name": "..."}`. A personal tenant is created automatically and you become its `owner`.
 2. **Add a cloud account** — `POST /api/cloud-accounts` (scoped to your tenant):
    - **AWS:** `access_key_id`, `secret_access_key`, optional `session_token`, `region`
@@ -469,6 +471,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design rationale. In sh
 - [x] Storage segment (S3 / Azure Blob / GCS)
 - [ ] Networking segment (VPC/VNET, subnets, routes, security groups / NSGs / firewall rules, Shared VPC) — in review: PR #2
 - [x] Networking segment (VPC/VNET, subnets, routes, security groups / NSGs / firewall rules, Shared VPC)
+- [x] Frontend login gate (password + SAML SSO: Google · Entra ID · Okta · Cisco) protecting all actions
 - [ ] Scheduled sync of instance inventory + cost roll-up per tenant
 - [ ] Terraform plan/apply preview per segment
 
