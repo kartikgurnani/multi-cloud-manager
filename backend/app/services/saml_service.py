@@ -14,6 +14,7 @@ import os
 from sqlalchemy.orm import Session
 from ..models import User, Role
 from ..security import create_access_token, hash_password
+from ..services.auth_settings import get_session_timeout
 from ..services.tenant_service import create_tenant
 from . import saml_providers
 
@@ -87,7 +88,8 @@ def get_or_provision_user(db: Session, provider: str, email: str, full_name: str
     db.add(user); db.commit(); db.refresh(user)
     return user
 
-def issue_token(user: User) -> dict:
-    token = create_access_token(user.id, user.tenant_id, user.role.value)
+def issue_token(user: User, db: Session) -> dict:
+    minutes, _ = get_session_timeout(db, user.tenant_id)
+    token = create_access_token(user.id, user.tenant_id, user.role.value, expires_minutes=minutes)
     return {"access_token": token, "token_type": "bearer",
             "tenant_id": user.tenant_id, "role": user.role.value, "user_id": user.id}

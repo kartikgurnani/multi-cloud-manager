@@ -14,3 +14,4 @@ button.ghost{background:#1d2f52;color:#dbeafe;border:1px solid #2a3f63;border-ra
 button.danger{background:#3b1220;color:#fca5a5;border:1px solid #7f1d2d;border-radius:8px;padding:6px 10px;cursor:pointer}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0} .muted{color:#8fa6c8} .error{background:#3b1220;border:1px solid #7f1d2d;padding:12px;border-radius:10px;margin:12px 0}
 form{display:grid;gap:10px;max-width:520px} label{font-size:13px;color:#8fa6c8;display:grid;gap:5px}
+.settings-page{max-width:760px}.settings-card h2{margin-top:0}.settings-card form{margin-top:20px}.settings-note{margin-top:20px;color:#8fa6c8;font-size:13px;line-height:1.5}.success{background:#123b2a;border:1px solid #166534;color:#86efac;padding:12px;border-radius:10px;margin:12px 0}
