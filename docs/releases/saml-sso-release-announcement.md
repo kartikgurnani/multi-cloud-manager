@@ -1,66 +1,47 @@
-# Release Announcement Email — SAML SSO Launch
+# Customer email: SAML SSO availability
 
-> Internal copy. Plain-text body is ready to paste into your mail tool or product-announcement list; adjust the bracketed merge fields before sending. Subject-line alternatives are listed at the end.
+**Audience:** Enterprise administrators and customer teams
+**Status:** Draft; replace bracketed fields before sending
 
----
-
-**From:** Kartik Gurnani — Multi Cloud Manager <[sender email]>
-**To:** [Customer contacts]
-**Subject:** New: SAML SSO sign-in is here — Google, Microsoft Entra ID, Okta & Cisco
-
----
+**Subject:** Multi Cloud Manager now supports SAML single sign-on
 
 Hello [First name],
 
-We're pleased to announce that Multi Cloud Manager now supports **SAML 2.0 single sign-on**, alongside the email-and-password login you already use. Your team can sign in with the identity provider you already trust — no extra passwords to manage, and no change to how you work once you're in.
+Multi Cloud Manager now supports SAML 2.0 single sign-on alongside email-and-password sign-in. Your team can authenticate through Google Workspace, Microsoft Entra ID, Okta, or Cisco Duo Access Gateway, then use the same Compute, Storage, Networking, Cloud Accounts, and Tenant management features available today.
 
-## What's new
+## What’s included
 
-**One login page, two ways in**
-The dashboard is now protected by a dedicated login page. Every action — Compute, Storage, Networking, Cloud Accounts and Tenants — sits behind your session. Sign in with your email and password, or choose your identity provider:
+The frontend now requires an authenticated session before displaying management screens. Password login and account registration remain available. SSO buttons appear only for identity providers configured by your administrator.
 
-- **Google Workspace**
-- **Microsoft Entra ID** (Azure AD)
-- **Okta**
-- **Cisco** (Duo Access Gateway)
+SAML sign-in includes just-in-time (JIT) user provisioning. On first sign-in, Multi Cloud Manager matches the SAML identity to an existing account by email. If no account matches, it creates one automatically.
 
-Only the providers your workspace has configured appear as buttons, so the login page always shows exactly the options your organization has enabled. Password login keeps working exactly as before.
+For a shared organization workspace, configure `SAML_DEFAULT_TENANT_ID`. New SSO users then join that tenant with the `member` role. If this setting is not configured, each new SSO user receives a separate personal tenant and the `owner` role. Existing accounts keep their current tenant and role when their email matches.
 
-**Automatic account creation with JIT provisioning**
-When someone signs in with SSO for the first time, their account is created automatically — there's no manual invitation or admin step. If their email already matches an existing user, they sign straight into that account. Otherwise, they're provisioned for you: in your organization's tenant when one is designated, or in a new personal workspace where they're the owner. Roles and tenant isolation work exactly as they do today, so permissions never change based on how someone signed in.
+## Security and access
 
-**Built to enterprise security standards**
-- Assertions are validated with strict signature, audience and expiry checks before any session is issued.
-- Your session token is delivered in a way that never appears in server logs.
-- SSO-only accounts have no usable password, so there's no password to guess or reuse — authentication stays with your identity provider.
+The service validates SAML assertions in strict mode and requires signed assertions by default. After successful validation, it issues the same application JWT used by password login. The SSO token is returned in the URL fragment, which browsers do not send to the backend in the request.
 
-## Getting started
+## Enable SSO
 
-SSO is configured by your workspace admin in a few steps: create a SAML app in your identity provider, copy across its entity ID, sign-on URL and certificate, and restart the service. The sign-in button then appears automatically. Step-by-step instructions for each provider are in our [SAML SSO guide](https://github.com/kartikgurnani/multi-cloud-manager/blob/main/docs/SAML_SSO.md), and there's a short [slide overview of the feature](https://github.com/kartikgurnani/multi-cloud-manager/blob/main/docs/presentations/saml-sso-pr4-slides.pptx) if you'd like the two-minute version.
+Your administrator creates a SAML application with the identity provider, configures the service-provider entity ID and ACS URL, and adds the IdP entity ID, sign-in URL, and signing certificate to the backend configuration. Provider-specific instructions and examples are in the [SAML SSO setup guide](https://github.com/kartikgurnani/multi-cloud-manager/blob/main/docs/SAML_SSO.md).
 
-If you run a self-hosted deployment on PostgreSQL, please note the one-time database note in the guide before upgrading.
+For existing PostgreSQL deployments, add the `users.auth_provider` column through a database migration before deploying this change. Fresh databases create the column automatically.
 
-## Thank you
+SAML sign-in is SP-initiated. Group-to-role mapping and SCIM provisioning are not included in this release. The [release notes](https://github.com/kartikgurnani/multi-cloud-manager/blob/main/docs/releases/saml-sso-release-notes.md) list the supported scope and setup requirements.
 
-SSO has been one of the most requested capabilities since launch, and we're glad to ship it. As always, we'd love your feedback — reply to this email or open an issue on [GitHub](https://github.com/kartikgurnani/multi-cloud-manager/issues) and tell us how it works for your team.
-
-Warm regards,
+Regards,
 **Kartik Gurnani**
 Multi Cloud Manager
-[website] · [support email]
+[Website] · [Support contact]
 
 ---
 
-*You're receiving this because you use Multi Cloud Manager. If you'd prefer not to receive product updates, reply and let us know.*
+## Subject line alternatives
 
----
+- SAML SSO is available for Google Workspace, Entra ID, Okta, and Cisco Duo
+- Configure enterprise sign-in for your Multi Cloud Manager team
+- New: SAML SSO with automatic first-login account provisioning
 
-## Subject-line alternatives
+## Short in-app announcement
 
-1. New: SAML SSO is live — sign in with Google, Entra ID, Okta or Cisco
-2. Multi Cloud Manager now supports enterprise SSO (and accounts create themselves)
-3. Introducing SAML single sign-on with automatic provisioning
-
-## Shorter version (for in-app banner or changelog)
-
-**SAML SSO is here.** Sign in to Multi Cloud Manager with Google Workspace, Microsoft Entra ID, Okta or Cisco — new teammates are provisioned automatically on first sign-in. Password login is unchanged.
+**SAML SSO is available.** Sign in with Google Workspace, Microsoft Entra ID, Okta, or Cisco Duo. New users are created automatically at first sign-in. Configure `SAML_DEFAULT_TENANT_ID` to place new users in your shared tenant as members. Password login remains available.

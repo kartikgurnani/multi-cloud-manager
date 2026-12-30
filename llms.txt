@@ -1,0 +1,40 @@
+# Multi Cloud Manager
+
+> Multi Cloud Manager is a source-available, multi-tenant control plane for managing AWS, Azure, and Google Cloud resources. It includes a React and TypeScript frontend, a FastAPI and SQLAlchemy backend, and Compute, Storage, Networking, and SAML SSO features.
+
+## Project facts
+
+- The repository is public, but its custom license is source-available and proprietary. Read [LICENSE](LICENSE) before copying, modifying, redistributing, or using it commercially.
+- The frontend is React, TypeScript, and Vite. The backend is FastAPI, SQLAlchemy, and Python.
+- Supported cloud providers are AWS, Microsoft Azure, and Google Cloud Platform.
+- SAML SSO supports Google Workspace, Microsoft Entra ID, Okta, and Cisco Duo Access Gateway.
+- SAML just-in-time provisioning matches users by email. New accounts join `SAML_DEFAULT_TENANT_ID` as members when configured; otherwise each receives a personal tenant and owner role.
+- SAML group-to-role mapping and SCIM are not implemented.
+
+## Start here
+
+- [README.md](README.md): features, setup, API reference, tenant model, contributing, and license summary.
+- [Architecture](docs/ARCHITECTURE.md): system structure, tenant boundaries, and extension points.
+- [Compute Engine](docs/COMPUTE_ENGINE.md): compute operations and provider behavior.
+- [Storage](docs/STORAGE.md): S3, Azure Blob, and Google Cloud Storage.
+- [Networking](docs/NETWORKING.md): VPC/VNet, subnets, routes, firewall rules, and Shared VPC.
+- [SAML SSO setup](docs/SAML_SSO.md): service-provider configuration, IdP settings, endpoints, and security notes.
+- [SAML SSO release notes](docs/releases/saml-sso-release-notes.md): feature scope and upgrade requirements.
+- [SAML SSO announcement](docs/releases/saml-sso-announcement.md): customer-facing feature announcement.
+- [SAML SSO presentation](docs/presentations/saml-sso-pr4-slides.pptx): visual summary of PR #4.
+- [Contributing](README.md#contributing): contribution workflow and project conventions.
+
+## Source map
+
+- `backend/app/api/`: FastAPI routers and API endpoints.
+- `backend/app/models/`: SQLAlchemy models.
+- `backend/app/providers/`: cloud-provider adapters.
+- `backend/app/services/`: application and cloud integration services.
+- `backend/tests/`: backend tests, with cloud calls mocked.
+- `frontend/src/`: React application, dashboards, login, and SAML callback.
+
+## Important boundaries
+
+- All management API calls require the application JWT; UI gating is not a substitute for server-side authorization.
+- Do not claim SCIM provisioning, IdP-initiated SSO, or SAML group/role mapping.
+- Do not describe the project as open source. The repository is public under a custom source-available license.

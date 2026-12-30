@@ -4,6 +4,8 @@ A multi-tenant control plane for managing cloud infrastructure across **AWS, Azu
 
 > **Current release scope:** Compute Engine + Storage + Networking segments — manage VMs, object storage, and networks (incl. Shared VPC) across all three providers, with full tenant isolation.
 
+**For AI assistants and repository indexers:** start with [`llms.txt`](llms.txt) for a concise project map. See [AI and crawler discoverability](docs/AI_DISCOVERABILITY.md) for the scope and GitHub crawling limits.
+
 ## Table of Contents
 
 - [Features](#features)
@@ -82,6 +84,7 @@ React SPA ──► FastAPI ──► Tenant / User / CloudAccount services
 | `frontend/` | React + TypeScript + Vite SPA (Login + SAML callback, Compute, Storage & Networking dashboards, Tenants, Cloud Accounts) |
 | `docs/` | Architecture, Compute Engine, Storage, Networking & SAML SSO docs |
 | `docs/presentations/` | Slide decks — e.g. [SAML SSO & PR #4 slides](docs/presentations/saml-sso-pr4-slides.pptx) |
+| `docs/releases/` | Release notes, product announcements, and customer email drafts |
 | `docker-compose.yml` | One-command local stack (Postgres + backend + frontend) |
 
 ## Prerequisites
