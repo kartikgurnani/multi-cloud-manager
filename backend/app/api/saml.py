@@ -67,7 +67,7 @@ async def saml_acs(provider: str, request: Request, db: Session = Depends(get_db
     try:
         identity = saml_service.process_callback(provider, request_data)
         user = saml_service.get_or_provision_user(db, provider, identity["email"], identity["name"])
-        tokens = saml_service.issue_token(user)
+        tokens = saml_service.issue_token(user, db)
     except ValueError as e:
         return RedirectResponse(url=f"{_frontend_callback()}#error={_enc(str(e))}", status_code=302)
     except Exception as e:

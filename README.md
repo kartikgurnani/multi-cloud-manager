@@ -48,7 +48,7 @@ A multi-tenant control plane for managing cloud infrastructure across **AWS, Azu
 - **Unified Networking + Shared VPC** — VPCs/VNets, subnets, routes, and firewall/security-group rules in one model, plus Shared VPC management (GCP host/service projects · AWS RAM sharing · Azure VNet peering)
 - **Audit log** — every mutating compute, storage, and network action is recorded per tenant
 - **Connection testing** — verify an AWS/Azure/GCP account before saving it
-- **Login-protected frontend + SAML SSO** — every dashboard action sits behind a session: email/password (self-registration creates your tenant) or SAML 2.0 SSO via Google Workspace, Microsoft Entra ID, Okta, or Cisco Duo, with just-in-time user provisioning (see [docs/SAML_SSO.md](docs/SAML_SSO.md))
+- **Login-protected frontend + SAML SSO** — every dashboard action sits behind a session: email/password (self-registration creates your tenant) or SAML 2.0 SSO via Google Workspace, Microsoft Entra ID, Okta, or Cisco Duo, with just-in-time user provisioning and tenant-configurable session timeouts (see [docs/SAML_SSO.md](docs/SAML_SSO.md) and [docs/SESSION_TIMEOUTS.md](docs/SESSION_TIMEOUTS.md))
 
 ## Architecture
 
@@ -79,8 +79,8 @@ React SPA ──► FastAPI ──► Tenant / User / CloudAccount services
 | Path | What it is |
 |---|---|
 | `backend/` | FastAPI API, SQLAlchemy models, provider adapters, tests |
-| `frontend/` | React + TypeScript + Vite SPA (Login + SAML callback, Compute, Storage & Networking dashboards, Tenants, Cloud Accounts) |
-| `docs/` | Architecture, Compute Engine, Storage, Networking & SAML SSO docs |
+| `frontend/` | React + TypeScript + Vite SPA (Login + SAML callback, Compute, Storage & Networking dashboards, Tenants, Cloud Accounts, Authentication settings) |
+| `docs/` | Architecture, Compute Engine, Storage, Networking, SAML SSO & session-timeout docs |
 | `docs/presentations/` | Slide decks — e.g. [SAML SSO & PR #4 slides](docs/presentations/saml-sso-pr4-slides.pptx) |
 | `docker-compose.yml` | One-command local stack (Postgres + backend + frontend) |
 
@@ -159,7 +159,7 @@ Backend (`backend/.env`, see `backend/app/config.py`):
 |---|---|---|
 | `SECRET_KEY` | `dev-only-change-me` | JWT signing secret + credential-vault encryption key derivation. **Always change outside local dev.** |
 | `DATABASE_URL` | `sqlite:///./multicloud.db` | SQLAlchemy URL. Postgres example: `postgresql+psycopg2://mcm:mcm@localhost:5432/multicloud` |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440` | JWT lifetime (24 h by default) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440` | Deployment-wide fallback JWT lifetime (24 h); tenant owners/admins can override it in Authentication settings |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed frontend origins |
 
 Frontend:
@@ -179,18 +179,19 @@ Then open http://localhost:5173, register an account, and confirm you land on th
 
 ## Using it
 
-0. **Log in** — open the frontend (`http://localhost:5173`). You'll land on the login page; **no dashboard or action is reachable without a session**. Sign in with email/password (`POST /api/auth/login`, or **Create account + tenant** to register), or use an SSO button when your deployment has SAML configured — only IdPs present in the backend env render a button, so password login always works. The header shows how you signed in (`via password` / `via okta` / …). Setup per IdP: [docs/SAML_SSO.md](docs/SAML_SSO.md).
-1. **Register** — `POST /api/auth/register` with `{"email": "...", "password": "...", "full_name": "..."}`. A personal tenant is created automatically and you become its `owner`.
-2. **Add a cloud account** — `POST /api/cloud-accounts` (scoped to your tenant):
+1. **Log in** — open the frontend (`http://localhost:5173`). You'll land on the login page; **no dashboard or action is reachable without a session**. Sign in with email/password (`POST /api/auth/login`, or **Create account + tenant** to register), or use an SSO button when your deployment has SAML configured — only IdPs present in the backend env render a button, so password login always works. The header shows how you signed in (`via password` / `via okta` / …). Setup per IdP: [docs/SAML_SSO.md](docs/SAML_SSO.md).
+2. **Register** — `POST /api/auth/register` with `{"email": "...", "password": "...", "full_name": "..."}`. A personal tenant is created automatically and you become its `owner`.
+3. **Configure session lifetime (optional)** — open **Authentication** in the frontend. Owners and admins can select a lifetime for newly issued password and SAML sessions; active sessions keep the expiry they were issued with. The deployment default is used until a tenant override is saved. See [docs/SESSION_TIMEOUTS.md](docs/SESSION_TIMEOUTS.md).
+4. **Add a cloud account** — `POST /api/cloud-accounts` (scoped to your tenant):
    - **AWS:** `access_key_id`, `secret_access_key`, optional `session_token`, `region`
    - **Azure:** `tenant_id`, `client_id`, `client_secret`, `subscription_id`
    - **GCP:** `service_account_info` (the full service-account JSON), `project_id`
    Credentials are encrypted before storage. Use `POST /api/cloud-accounts/{id}/test` to verify them against the provider.
-3. **Open the Compute Engine segment** — the dashboard lists VMs from every account in your tenant. Filter by provider / region / status, search by name or IP, and start, stop, reboot, or delete instances. Every action is written to the audit log.
+5. **Open the Compute Engine segment** — the dashboard lists VMs from every account in your tenant. Filter by provider / region / status, search by name or IP, and start, stop, reboot, or delete instances. Every action is written to the audit log.
 
-4. **Open the Storage segment** — browse S3 buckets, Azure Blob containers, and GCS buckets in one view. Create/delete buckets, list objects by prefix, upload text or files, download objects, copy presigned URLs, and delete objects. Storage reuses the same cloud accounts and credential vault — no separate credentials to manage. Details: [docs/STORAGE.md](docs/STORAGE.md).
+6. **Open the Storage segment** — browse S3 buckets, Azure Blob containers, and GCS buckets in one view. Create/delete buckets, list objects by prefix, upload text or files, download objects, copy presigned URLs, and delete objects. Storage reuses the same cloud accounts and credential vault — no separate credentials to manage. Details: [docs/STORAGE.md](docs/STORAGE.md).
 
-5. **Open the Networking segment** — browse VPCs/VNets across providers (shared networks are badged), then click **Manage** to work with subnets, routes, and firewall/security-group rules. The **Shared VPC** panel shows host status and attachments and lets you attach/detach a service project (GCP), AWS account (RAM), or remote VNet (Azure peering). Details: [docs/NETWORKING.md](docs/NETWORKING.md).
+7. **Open the Networking segment** — browse VPCs/VNets across providers (shared networks are badged), then click **Manage** to work with subnets, routes, and firewall/security-group rules. The **Shared VPC** panel shows host status and attachments and lets you attach/detach a service project (GCP), AWS account (RAM), or remote VNet (Azure peering). Details: [docs/NETWORKING.md](docs/NETWORKING.md).
 
 Full endpoint list: `GET /docs` (Swagger UI) once the backend is running. Segment details: [docs/COMPUTE_ENGINE.md](docs/COMPUTE_ENGINE.md) · [docs/STORAGE.md](docs/STORAGE.md) · [docs/NETWORKING.md](docs/NETWORKING.md).
 
@@ -229,7 +230,14 @@ Base URL: `http://localhost:8000` · All API routes are prefixed with `/api` · 
 | `POST /api/auth/register` | none | `{email, password, full_name?}` | `TokenResponse` · `400` if email already registered |
 | `POST /api/auth/login` | none | `{email, password}` | `TokenResponse` · `401` on invalid credentials |
 
-`TokenResponse`: `{access_token, token_type: "bearer", tenant_id, role, user_id}`. Passwords are hashed with PBKDF2-HMAC-SHA256 (stdlib, 260k iterations).
+`TokenResponse`: `{access_token, token_type: "bearer", tenant_id, role, user_id}`. Passwords are hashed with PBKDF2-HMAC-SHA256 (stdlib, 260k iterations). JWT expiry is set from the tenant's session timeout when one is configured, otherwise from `ACCESS_TOKEN_EXPIRE_MINUTES`.
+
+| Method & path | Auth | Description |
+|---|---|---|
+| `GET /api/auth/settings` | any signed-in user | Effective tenant timeout, source (`tenant` or `deployment`), supported choices, and whether the caller can manage it |
+| `PUT /api/auth/settings/session-timeout` | owner/admin | Set `{session_timeout_minutes}` to `15`, `30`, `60`, `120`, `240`, `480`, `720`, or `1440`; applies to future tokens, not active sessions |
+
+Full details and example responses: [docs/SESSION_TIMEOUTS.md](docs/SESSION_TIMEOUTS.md).
 
 ### Tenants & users
 

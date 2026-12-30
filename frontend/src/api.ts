@@ -1,6 +1,10 @@
 const BASE = (import.meta as any).env?.VITE_API_URL || "http://localhost:8000";
 let token = localStorage.getItem("mcm_token") || "";
-export const setToken = (t: string) => { token = t; localStorage.setItem("mcm_token", t); };
+export const setToken = (t: string) => {
+  token = t;
+  if (t) localStorage.setItem("mcm_token", t);
+  else localStorage.removeItem("mcm_token");
+};
 async function req(path: string, opts: RequestInit = {}) {
   const r = await fetch(`${BASE}/api${path}`, { ...opts, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(opts.headers || {}) } });
   if (!r.ok) throw new Error((await r.text()) || r.statusText);
@@ -60,6 +64,8 @@ export const api = {
   detachSharedVpc: (account_id: string, network_id: string, service_id: string) => req("/networking/shared-vpc/detach", { method: "POST", body: JSON.stringify({ account_id, network_id, service_id }) }),
   // SAML SSO (Google, Microsoft Entra ID, Okta, Cisco)
   samlProviders: () => req("/auth/saml/providers"),
+  authSettings: () => req("/auth/settings"),
+  updateSessionTimeout: (session_timeout_minutes: number) => req("/auth/settings/session-timeout", { method: "PUT", body: JSON.stringify({ session_timeout_minutes }) }),
 };
 
 export const samlLoginUrl = (provider: string) => `${BASE}/api/auth/saml/${provider}/login`;

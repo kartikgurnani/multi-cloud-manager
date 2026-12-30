@@ -57,7 +57,7 @@ def test_saml_token_is_accepted_by_protected_routes(client):
     db = SessionLocal()
     try:
         user = saml_service.get_or_provision_user(db, "google", "samluser@corp.example", "SAML User")
-        tokens = saml_service.issue_token(user)
+        tokens = saml_service.issue_token(user, db)
     finally:
         db.close()
     h = {"Authorization": f"Bearer {tokens['access_token']}"}
