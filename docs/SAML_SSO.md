@@ -3,6 +3,8 @@
 The login page supports **email/password** plus **SAML 2.0 single sign-on** via four preset identity providers. SAML sign-in issues the same internal JWT as password login, so every Compute/Storage/Networking action is protected identically regardless of how the user authenticated.
 
 > **Slide deck:** [saml-sso-pr4-slides.pptx](presentations/saml-sso-pr4-slides.pptx) — an 8-slide summary of this feature and its implementation in PR #4 (problem, delivered scope, sign-in flow, IdP setup table, security design, verification, enablement steps).
+>
+> **Release materials:** [release notes](releases/saml-sso-release-notes.md) · [customer announcement](releases/saml-sso-announcement.md) · [customer email draft](releases/saml-sso-release-announcement.md).
 
 ## How it works
 
