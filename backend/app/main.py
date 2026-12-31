@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .database import Base, engine
-from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml
+from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,6 +18,9 @@ app.include_router(compute.router, prefix="/api")
 app.include_router(storage.router, prefix="/api")
 app.include_router(networking.router, prefix="/api")
 app.include_router(saml.router, prefix="/api")
+app.include_router(jobs.router, prefix="/api")
+
 
 @app.get("/health")
-def health(): return {"status": "ok", "segments": ["compute-engine", "storage", "networking"], "providers": ["aws", "azure", "gcp"], "auth": ["password", "saml"]}
+def health():
+    return {"status": "ok", "segments": ["compute-engine", "storage", "networking"], "providers": ["aws", "azure", "gcp"], "auth": ["password", "saml"]}
