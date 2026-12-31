@@ -4,7 +4,7 @@ from __future__ import annotations
 import httpx
 
 from .base import ComputeProvider, NormalizedInstance
-from .cloud_connections import test_cloud_connection
+from .cloud_connections import validate_cloud_connection
 
 API = "https://api.digitalocean.com/v2"
 STATE_MAP = {
@@ -38,7 +38,7 @@ class DigitalOceanComputeProvider(ComputeProvider):
         return response
 
     def test_connection(self) -> bool:
-        return test_cloud_connection("digitalocean", self.credentials, self.default_region)
+        return validate_cloud_connection("digitalocean", self.credentials, self.default_region)
 
     def _normalize(self, droplet: dict) -> NormalizedInstance:
         networks = (droplet.get("networks") or {}).get("v4", [])
