@@ -9,6 +9,10 @@ def provider():
     )
 
 
+def response(method, url, payload):
+    return httpx.Response(200, request=httpx.Request(method, url), json=payload)
+
+
 def test_droplet_inventory_paginates_and_normalizes_networks(monkeypatch):
     requests = []
     first = {
@@ -26,13 +30,15 @@ def test_droplet_inventory_paginates_and_normalizes_networks(monkeypatch):
         "id": 456, "name": "worker", "status": "off", "region": {"slug": "nyc3"},
         "size_slug": "s-1vcpu-1gb", "tags": [], "networks": {"v4": []},
     }]}
+
     def fake_request(method, url, **kwargs):
         requests.append((method, url, kwargs))
         payload = first if kwargs["params"]["page"] == 1 else second
-        return httpx.Response(200, json=payload)
-    monkeypatch.setattr(httpx, "request", fake_request)
+        return response(method, url, payload)
 
+    monkeypatch.setattr(httpx, "request", fake_request)
     instances = provider().list_instances()
+
     assert len(instances) == 2
     assert instances[0].id == "123"
     assert instances[0].provider == "digitalocean"
@@ -49,16 +55,21 @@ def test_droplet_region_filter_and_detail(monkeypatch):
         "id": 123, "name": "web-1", "status": "active", "region": {"slug": "blr1"},
         "size_slug": "s-2vcpu-4gb", "networks": {"v4": []},
     }}
-    monkeypatch.setattr(httpx, "request", lambda *a, **k: httpx.Response(200, json=payload))
+    monkeypatch.setattr(
+        httpx, "request",
+        lambda method, url, **kwargs: response(method, url, payload),
+    )
     adapter = provider()
     assert adapter.get_instance("123").name == "web-1"
 
 
 def test_droplet_lifecycle_actions(monkeypatch):
     calls = []
+
     def fake_request(method, url, **kwargs):
         calls.append((method, url, kwargs.get("json")))
-        return httpx.Response(200, json={"action": {"id": 1}})
+        return response(method, url, {"action": {"id": 1}})
+
     monkeypatch.setattr(httpx, "request", fake_request)
     adapter = provider()
     adapter.start_instance("123")
