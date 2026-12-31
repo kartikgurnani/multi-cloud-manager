@@ -3,7 +3,7 @@ normalises results, and writes an audit row for every mutation."""
 from collections import Counter
 from sqlalchemy.orm import Session
 from ..models import AuditLog
-from ..providers import get_provider
+from ..providers import get_provider, PROVIDERS
 from .cloud_account_service import list_accounts, get_account
 
 def _audit(db, tenant_id, user_id, action, provider, resource_id, detail=None):
@@ -17,6 +17,9 @@ def list_all_instances(db, tenant_id, provider=None, account_id=None, region=Non
     if account_id: accounts = [a for a in accounts if a.id == account_id]
     out, errors = [], []
     for acct in accounts:
+        provider_name = acct.provider.value if hasattr(acct.provider, "value") else str(acct.provider)
+        if provider_name not in PROVIDERS:
+            continue  # Account onboarding may precede that provider's compute adapter.
         try:
             out += [i.to_dict() for i in get_provider(acct).list_instances(region)]
         except Exception as e:  # one bad account must not break the whole dashboard

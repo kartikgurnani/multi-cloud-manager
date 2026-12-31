@@ -6,6 +6,7 @@ from .aws import AwsComputeProvider
 from .azure import AzureComputeProvider
 from .gcp import GcpComputeProvider
 from .oci_compute import OciComputeProvider
+from .digitalocean_compute import DigitalOceanComputeProvider
 from .aws_storage import AwsStorageProvider
 from .azure_storage import AzureStorageProvider
 from .gcp_storage import GcpStorageProvider
@@ -15,6 +16,7 @@ from .gcp_network import GcpNetworkProvider
 from ..security import decrypt_credentials
 
 PROVIDERS = {"aws": AwsComputeProvider, "azure": AzureComputeProvider, "gcp": GcpComputeProvider, "oci": OciComputeProvider}
+PROVIDERS = {"aws": AwsComputeProvider, "azure": AzureComputeProvider, "gcp": GcpComputeProvider, "digitalocean": DigitalOceanComputeProvider}
 STORAGE_PROVIDERS = {"aws": AwsStorageProvider, "azure": AzureStorageProvider, "gcp": GcpStorageProvider}
 NETWORK_PROVIDERS = {"aws": AwsNetworkProvider, "azure": AzureNetworkProvider, "gcp": GcpNetworkProvider}
 
