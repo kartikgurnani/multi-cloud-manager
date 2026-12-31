@@ -24,3 +24,6 @@ For bots and tools that use GitHub's supported interfaces, public repository con
 3. Publish tagged releases and release notes when a version is ready, so crawlers and people can distinguish released behavior from work in progress.
 4. If a particular service cannot access a GitHub URL because of GitHub's crawler policy, use its documented GitHub integration or API support. For a crawl-access request affecting GitHub itself, follow the contact path in GitHub's `robots.txt`.
 5. Do not remove or obscure the custom license to increase discovery. The repository is public and source-available, but its license is not an open-source license; see [`LICENSE`](../LICENSE).
+
+
+For practical search-engine queries and AI-assisted repository reading, see [Search and AI access](SEARCH_AND_AI_ACCESS.md).
