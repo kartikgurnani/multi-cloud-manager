@@ -50,14 +50,22 @@ def test_cloud_connection(provider: str, credentials: dict, default_region: str 
         missing = [key for key in required if not credentials.get(key)]
         if missing:
             raise ValueError("OCI credentials are missing required fields: " + ", ".join(missing))
-        if not credentials.get("key_content") and not credentials.get("key_file"):
-            raise ValueError("OCI requires key_content or key_file for API-key authentication.")
         config = {key: credentials[key] for key in required}
-        for key in ("key_content", "key_file", "pass_phrase"):
-            if credentials.get(key):
-                config[key] = credentials[key]
-        oci.config.validate_config(config)
-        identity = oci.identity.IdentityClient(config, timeout=(5, 10))
+        if credentials.get("key_content"):
+            signer = oci.signer.Signer(
+                config,
+                private_key_content=credentials["key_content"],
+                private_key_password=credentials.get("pass_phrase"),
+            )
+            identity = oci.identity.IdentityClient(config, signer=signer, timeout=(5, 10))
+        elif credentials.get("key_file"):
+            config["key_file"] = credentials["key_file"]
+            if credentials.get("pass_phrase"):
+                config["pass_phrase"] = credentials["pass_phrase"]
+            oci.config.validate_config(config)
+            identity = oci.identity.IdentityClient(config, timeout=(5, 10))
+        else:
+            raise ValueError("OCI requires key_content or key_file for API-key authentication.")
         identity.get_user(credentials["user"])
         return True
 
