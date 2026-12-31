@@ -64,7 +64,7 @@ class OciComputeProvider(ComputeProvider):
         identity.get_user(self.credentials["user"])
         return True
 
-    def _normalize(self, instance) -> NormalizedInstance:
+    def _normalize(self, instance, region: str | None = None) -> NormalizedInstance:
         state = getattr(instance, "lifecycle_state", "UNKNOWN")
         tags = dict(getattr(instance, "freeform_tags", None) or {})
         for namespace, values in (getattr(instance, "defined_tags", None) or {}).items():
@@ -76,7 +76,7 @@ class OciComputeProvider(ComputeProvider):
             account_id=self.account_id,
             name=getattr(instance, "display_name", None) or instance.id,
             status=STATE_MAP.get(state, state.lower().replace("_", "-")),
-            region=self.default_region or self.credentials.get("region", ""),
+            region=region or self.default_region or self.credentials.get("region", ""),
             zone=getattr(instance, "availability_domain", "") or "",
             size=getattr(instance, "shape", "") or "",
             tags=tags,
@@ -88,11 +88,11 @@ class OciComputeProvider(ComputeProvider):
             client.list_instances,
             compartment_id=self.credentials["tenancy"],
         )
-        return [self._normalize(instance) for instance in response.data]
+        return [self._normalize(instance, region) for instance in response.data]
 
     def get_instance(self, instance_id: str, region: str | None = None) -> NormalizedInstance:
         instance = self._client(region).get_instance(instance_id).data
-        return self._normalize(instance)
+        return self._normalize(instance, region)
 
     def start_instance(self, instance_id: str, region: str | None = None) -> None:
         self._client(region).instance_action(instance_id, "START")
