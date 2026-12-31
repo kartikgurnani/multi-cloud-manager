@@ -41,6 +41,8 @@ def test_cloudflare_zone_inventory_paginates_and_normalizes(monkeypatch):
 def test_cloudflare_dns_records_are_read_only_and_normalized(monkeypatch):
     zone_id = "fedcba9876543210fedcba9876543210"
     def fake_get(url, **kwargs):
+        if url.endswith(f"/zones/{zone_id}"):
+            return httpx.Response(200, json={"success": True, "result": {"account": {"id": "0123456789abcdef0123456789abcdef"}}})
         assert url.endswith(f"/zones/{zone_id}/dns_records")
         return httpx.Response(200, json={
             "success": True,
