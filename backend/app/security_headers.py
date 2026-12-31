@@ -1,6 +1,4 @@
 """Baseline browser-facing security headers for API and documentation responses."""
-from collections.abc import Callable
-
 
 class SecurityHeadersMiddleware:
     """Add defensive headers without changing response bodies or CORS behavior."""
