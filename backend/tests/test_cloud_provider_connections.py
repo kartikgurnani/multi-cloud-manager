@@ -74,3 +74,30 @@ def test_oci_connection_uses_inline_signing_key(monkeypatch):
     assert calls["user_id"] == "ocid1.user.test"
     assert calls["signer_kwargs"]["private_key_content"] == "PRIVATE KEY CONTENT"
     assert calls["identity_kwargs"]["timeout"] == (5, 10)
+
+
+def test_account_only_provider_does_not_break_compute_dashboard(client, auth):
+    created = client.post(
+        "/api/cloud-accounts",
+        headers=auth["headers"],
+        json={"provider": "cloudflare", "name": "edge", "credentials": {"api_token": "test", "account_id": "0123456789abcdef0123456789abcdef"}},
+    )
+    assert created.status_code == 200
+    account_id = created.json()["id"]
+
+    listing = client.get("/api/compute/instances", headers=auth["headers"])
+    assert listing.status_code == 200
+    assert listing.json()["instances"] == []
+    assert listing.json()["errors"] == []
+
+    detail = client.get(
+        f"/api/compute/instances/not-an-instance?account_id={account_id}",
+        headers=auth["headers"],
+    )
+    assert detail.status_code == 501
+
+    action = client.post(
+        f"/api/compute/instances/not-an-instance/start?account_id={account_id}",
+        headers=auth["headers"],
+    )
+    assert action.status_code == 501
