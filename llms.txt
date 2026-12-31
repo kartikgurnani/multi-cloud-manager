@@ -7,6 +7,7 @@
 - The repository is public, but its custom license is source-available and proprietary. Read [LICENSE](LICENSE) before copying, modifying, redistributing, or using it commercially.
 - The frontend is React, TypeScript, and Vite. The backend is FastAPI, SQLAlchemy, and Python.
 - Supported cloud providers are AWS, Microsoft Azure, and Google Cloud Platform.
+- Alibaba Cloud, Huawei Cloud, and Oracle Cloud Infrastructure are proposed future providers; see [provider expansion plan](docs/PROVIDER_EXPANSION_PLAN.md). They are not implemented yet.
 - SAML SSO supports Google Workspace, Microsoft Entra ID, Okta, and Cisco Duo Access Gateway.
 - SAML just-in-time provisioning matches users by email. New accounts join `SAML_DEFAULT_TENANT_ID` as members when configured; otherwise each receives a personal tenant and owner role.
 - SAML group-to-role mapping and SCIM are not implemented.
@@ -18,6 +19,7 @@
 - [Compute Engine](docs/COMPUTE_ENGINE.md): compute operations and provider behavior.
 - [Storage](docs/STORAGE.md): S3, Azure Blob, and Google Cloud Storage.
 - [Networking](docs/NETWORKING.md): VPC/VNet, subnets, routes, firewall rules, and Shared VPC.
+- [Provider expansion plan](docs/PROVIDER_EXPANSION_PLAN.md): proposed phases and architecture for Alibaba Cloud, Huawei Cloud, and OCI adapters.
 - [SAML SSO setup](docs/SAML_SSO.md): service-provider configuration, IdP settings, endpoints, and security notes.
 - [SAML SSO release notes](docs/releases/saml-sso-release-notes.md): feature scope and upgrade requirements.
 - [SAML SSO announcement](docs/releases/saml-sso-announcement.md): customer-facing feature announcement.
