@@ -478,6 +478,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design rationale. In sh
 
 ## Roadmap
 
+- [ ] Expand provider support to Alibaba Cloud, Huawei Cloud, and Oracle Cloud Infrastructure — [proposed implementation plan](docs/PROVIDER_EXPANSION_PLAN.md)
 - [x] Multi-tenancy, auth, credential vault
 - [x] Compute Engine segment (AWS EC2 · Azure VM · GCP GCE)
 - [x] Storage segment (S3 / Azure Blob / GCS)
