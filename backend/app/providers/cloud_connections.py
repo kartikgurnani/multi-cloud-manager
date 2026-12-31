@@ -5,6 +5,7 @@ pretend that compute, storage, or networking inventory is available yet.
 """
 from __future__ import annotations
 
+import re
 import httpx
 
 
@@ -26,10 +27,12 @@ def test_cloud_connection(provider: str, credentials: dict, default_region: str 
     if provider == "cloudflare":
         token = credentials.get("api_token")
         account_id = credentials.get("account_id")
-        if not isinstance(token, str) or not token.strip() or not isinstance(account_id, str) or not account_id.strip():
+        if not isinstance(token, str) or not token.strip():
             raise ValueError("Cloudflare requires an API token and account ID.")
+        if not isinstance(account_id, str) or not re.fullmatch(r"[0-9a-fA-F]{32}", account_id):
+            raise ValueError("Cloudflare account_id must be a 32-character hexadecimal account ID.")
         response = httpx.get(
-            f"https://api.cloudflare.com/client/v4/accounts/{account_id.strip()}",
+            f"https://api.cloudflare.com/client/v4/accounts/{account_id}",
             headers={"Authorization": f"Bearer {token.strip()}"},
             timeout=10.0,
         )
@@ -46,26 +49,18 @@ def test_cloud_connection(provider: str, credentials: dict, default_region: str 
             import oci
         except ImportError as exc:
             raise RuntimeError("OCI support requires the optional oci Python package.") from exc
-        required = ("user", "fingerprint", "tenancy", "region")
+        required = ("user", "fingerprint", "tenancy", "region", "key_content")
         missing = [key for key in required if not credentials.get(key)]
         if missing:
             raise ValueError("OCI credentials are missing required fields: " + ", ".join(missing))
-        config = {key: credentials[key] for key in required}
-        if credentials.get("key_content"):
-            signer = oci.signer.Signer(
-                config,
-                private_key_content=credentials["key_content"],
-                private_key_password=credentials.get("pass_phrase"),
-            )
-            identity = oci.identity.IdentityClient(config, signer=signer, timeout=(5, 10))
-        elif credentials.get("key_file"):
-            config["key_file"] = credentials["key_file"]
-            if credentials.get("pass_phrase"):
-                config["pass_phrase"] = credentials["pass_phrase"]
-            oci.config.validate_config(config)
-            identity = oci.identity.IdentityClient(config, timeout=(5, 10))
-        else:
-            raise ValueError("OCI requires key_content or key_file for API-key authentication.")
+        # Accept key material, never a caller-controlled local filesystem path.
+        config = {key: credentials[key] for key in ("user", "fingerprint", "tenancy", "region")}
+        signer = oci.signer.Signer(
+            config,
+            private_key_content=credentials["key_content"],
+            private_key_password=credentials.get("pass_phrase"),
+        )
+        identity = oci.identity.IdentityClient(config, signer=signer, timeout=(5, 10))
         identity.get_user(credentials["user"])
         return True
 
