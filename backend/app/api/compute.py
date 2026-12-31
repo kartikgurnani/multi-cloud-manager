@@ -47,7 +47,8 @@ def instance_action(instance_id: str, action: str, account_id: str, region: str 
                     user: User = Depends(require_write_role), db: Session = Depends(get_db)):
     if action not in ("start", "stop", "reboot", "delete"):
         raise HTTPException(400, "action must be start|stop|reboot|delete")
-    acct = svc.act(db, user.tenant_id, user.id, account_id, instance_id, action, region)
+    acct = get_account(db, user.tenant_id, account_id)
     if not acct: raise HTTPException(404, "Cloud account not found")
     if acct.provider.value not in PROVIDERS: raise HTTPException(501, "Compute operations are not supported for this provider yet")
+    acct = svc.act(db, user.tenant_id, user.id, account_id, instance_id, action, region)
     return {"ok": True, "action": action, "instance_id": instance_id, "provider": acct.provider.value}
