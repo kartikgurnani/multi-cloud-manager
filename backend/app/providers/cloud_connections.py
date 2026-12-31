@@ -9,7 +9,7 @@ import re
 import httpx
 
 
-def test_cloud_connection(provider: str, credentials: dict, default_region: str = "") -> bool:
+def validate_cloud_connection(provider: str, credentials: dict, default_region: str = "") -> bool:
     if provider == "digitalocean":
         token = credentials.get("token") or credentials.get("access_token")
         if not isinstance(token, str) or not token.strip():
