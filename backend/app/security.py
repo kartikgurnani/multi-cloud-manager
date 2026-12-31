@@ -2,7 +2,7 @@
 import base64, hashlib, hmac, json, os
 from datetime import datetime, timedelta, timezone
 from cryptography.fernet import Fernet
-from jose import jwt
+import jwt
 from .config import settings
 
 ALGORITHM = "HS256"
