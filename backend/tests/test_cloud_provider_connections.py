@@ -21,10 +21,10 @@ def test_cloudflare_connection_scopes_check_to_account(monkeypatch):
     captured = {}
     def fake_get(url, **kwargs):
         captured.update(url=url, **kwargs)
-        return httpx.Response(200, json={"success": True, "result": {"id": "acct-1"}})
+        return httpx.Response(200, json={"success": True, "result": {"id": "0123456789abcdef0123456789abcdef"}})
     monkeypatch.setattr(httpx, "get", fake_get)
-    assert test_cloud_connection("cloudflare", {"api_token": "cf-token", "account_id": "acct-1"}) is True
-    assert captured["url"].endswith("/accounts/acct-1")
+    assert test_cloud_connection("cloudflare", {"api_token": "cf-token", "account_id": "0123456789abcdef0123456789abcdef"}) is True
+    assert captured["url"].endswith("/accounts/0123456789abcdef0123456789abcdef")
     assert captured["headers"]["Authorization"] == "Bearer cf-token"
 
 
