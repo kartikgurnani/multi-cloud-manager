@@ -8,14 +8,13 @@ inventory for these providers yet; those adapters are separate follow-up increme
 
 | Provider | Credential fields | Connection validation | Resource operations in this increment |
 | --- | --- | --- | --- |
-| OCI | `user`, `fingerprint`, `tenancy`, `region`, and `key_content` or `key_file`; optional `pass_phrase` | OCI Identity API validates the configured user | None yet |
+| OCI | `user`, `fingerprint`, `tenancy`, `region`, and inline `key_content`; optional `pass_phrase` | OCI Identity API validates the configured user | None yet |
 | DigitalOcean | `token` (or `access_token`) | `GET /v2/account` | None yet |
 | Cloudflare | `api_token`, `account_id` | `GET /client/v4/accounts/{account_id}` | None yet |
 
 Use narrowly scoped credentials. DigitalOcean tokens and Cloudflare API tokens should
 have only the account-read permissions required for connection validation. OCI should
-use a least-privilege API signing identity. Prefer key material supplied through a
-secret-management workflow; never commit credentials to source control.
+use a least-privilege API signing identity. Supply OCI private-key content through the encrypted credential form or a secret-management workflow. Local filesystem key paths are intentionally not accepted. Never commit credentials to source control.
 
 ## Database migration
 
