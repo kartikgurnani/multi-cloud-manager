@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from app.providers.cloud_connections import test_cloud_connection
+from app.providers.cloud_connections import validate_cloud_connection
 from app.schemas.cloud_account import CloudAccountCreate
 
 
@@ -9,9 +9,9 @@ def test_digitalocean_connection_uses_bearer_token(monkeypatch):
     captured = {}
     def fake_get(url, **kwargs):
         captured.update(url=url, **kwargs)
-        return httpx.Response(200, json={"account": {"status": "active"}})
+        return httpx.Response(200, request=httpx.Request("GET", url), json={"account": {"status": "active"}})
     monkeypatch.setattr(httpx, "get", fake_get)
-    assert test_cloud_connection("digitalocean", {"token": "do-test-token"}) is True
+    assert validate_cloud_connection("digitalocean", {"token": "do-test-token"}) is True
     assert captured["url"] == "https://api.digitalocean.com/v2/account"
     assert captured["headers"]["Authorization"] == "Bearer do-test-token"
     assert captured["timeout"] == 10.0
@@ -21,9 +21,9 @@ def test_cloudflare_connection_scopes_check_to_account(monkeypatch):
     captured = {}
     def fake_get(url, **kwargs):
         captured.update(url=url, **kwargs)
-        return httpx.Response(200, json={"success": True, "result": {"id": "0123456789abcdef0123456789abcdef"}})
+        return httpx.Response(200, request=httpx.Request("GET", url), json={"success": True, "result": {"id": "0123456789abcdef0123456789abcdef"}})
     monkeypatch.setattr(httpx, "get", fake_get)
-    assert test_cloud_connection("cloudflare", {"api_token": "cf-token", "account_id": "0123456789abcdef0123456789abcdef"}) is True
+    assert validate_cloud_connection("cloudflare", {"api_token": "cf-token", "account_id": "0123456789abcdef0123456789abcdef"}) is True
     assert captured["url"].endswith("/accounts/0123456789abcdef0123456789abcdef")
     assert captured["headers"]["Authorization"] == "Bearer cf-token"
 
@@ -38,7 +38,7 @@ def test_cloudflare_connection_scopes_check_to_account(monkeypatch):
 )
 def test_connection_rejects_incomplete_credentials(provider, credentials):
     with pytest.raises(ValueError):
-        test_cloud_connection(provider, credentials)
+        validate_cloud_connection(provider, credentials)
 
 
 def test_provider_schema_accepts_new_clouds_and_rejects_unknown_provider():
@@ -70,7 +70,7 @@ def test_oci_connection_uses_inline_signing_key(monkeypatch):
         "user": "ocid1.user.test", "fingerprint": "aa:bb", "tenancy": "ocid1.tenancy.test",
         "region": "ap-mumbai-1", "key_content": "PRIVATE KEY CONTENT", "pass_phrase": "phrase",
     }
-    assert test_cloud_connection("oci", credentials) is True
+    assert validate_cloud_connection("oci", credentials) is True
     assert calls["user_id"] == "ocid1.user.test"
     assert calls["signer_kwargs"]["private_key_content"] == "PRIVATE KEY CONTENT"
     assert calls["identity_kwargs"]["timeout"] == (5, 10)
