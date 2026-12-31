@@ -126,3 +126,22 @@ Every new provider pull request should include:
 ## Maintenance
 
 Review this roadmap quarterly and after significant customer-demand, provider API, security, or architecture changes. Track implementation as separate provider-specific issues and pull requests so each integration can be reviewed and released independently.
+
+
+## Cloud provider delivery increments
+
+The initial provider-account foundation for OCI, DigitalOcean and Cloudflare is delivered in
+the cloud-provider-foundation PR. It adds encrypted credential onboarding and account
+connection validation; it does not yet claim compute, storage or networking inventory.
+
+Next increments:
+
+1. **OCI compute:** paginated instance inventory and normalized states, followed by separately tested lifecycle actions.
+2. **DigitalOcean compute:** Droplet inventory and safe lifecycle actions.
+3. **Cloudflare edge:** account/zone inventory, DNS/CDN/WAF configuration visibility and R2 inventory using edge-specific contracts.
+4. **Storage and networking:** provider-specific adapters with capability declarations, pagination, throttling handling and contract tests.
+5. **IBM Cloud and Alibaba Cloud:** account foundations followed by read-only inventory and separately reviewed write operations.
+
+Every increment must preserve tenant isolation, encrypted credentials, least-privilege access,
+sanitized errors, bounded timeouts, auditability and existing AWS/Azure/GCP behavior.
+Unsupported provider capabilities must remain explicit rather than being approximated.

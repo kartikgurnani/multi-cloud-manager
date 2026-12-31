@@ -15,7 +15,7 @@ app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
     description=(
-        "Multi-tenant multi-cloud manager — AWS, Azure & GCP. "
+        "Multi-tenant multi-cloud manager — AWS, Azure, GCP, OCI, DigitalOcean & Cloudflare. "
         "The supported API contract is /api/v1. Unversioned /api routes "
         "remain available temporarily for backwards compatibility."
     ),
@@ -55,7 +55,7 @@ def health():
         "status": "ok",
         "api_versions": ["v1"],
         "segments": ["compute-engine", "storage", "networking", "jobs"],
-        "providers": ["aws", "azure", "gcp"],
+        "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "cloudflare"],
         "auth": ["password", "saml"],
     }
 

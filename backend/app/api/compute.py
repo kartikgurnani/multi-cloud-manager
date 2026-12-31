@@ -7,7 +7,7 @@ from ..models import User
 from ..schemas.compute import InstanceCreate
 from ..services import compute_service as svc
 from ..services.cloud_account_service import get_account
-from ..providers import get_provider
+from ..providers import get_provider, PROVIDERS
 
 router = APIRouter(prefix="/compute", tags=["compute-engine"])
 
@@ -29,12 +29,14 @@ def get_instance(instance_id: str, account_id: str, region: str | None = None,
                  user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     acct = get_account(db, user.tenant_id, account_id)
     if not acct: raise HTTPException(404, "Cloud account not found")
+    if acct.provider.value not in PROVIDERS: raise HTTPException(501, "Compute operations are not supported for this provider yet")
     return get_provider(acct).get_instance(instance_id, region).to_dict()
 
 @router.post("/instances")
 def create_instance(body: InstanceCreate, user: User = Depends(require_write_role), db: Session = Depends(get_db)):
     acct = get_account(db, user.tenant_id, body.account_id)
     if not acct: raise HTTPException(404, "Cloud account not found")
+    if acct.provider.value not in PROVIDERS: raise HTTPException(501, "Compute operations are not supported for this provider yet")
     inst = get_provider(acct).create_instance(region=body.region, name=body.name,
         size=body.size, image=body.image, tags=body.tags)
     svc._audit(db, user.tenant_id, user.id, "compute.create", acct.provider.value, inst.id, {"name": body.name})
@@ -45,6 +47,8 @@ def instance_action(instance_id: str, action: str, account_id: str, region: str 
                     user: User = Depends(require_write_role), db: Session = Depends(get_db)):
     if action not in ("start", "stop", "reboot", "delete"):
         raise HTTPException(400, "action must be start|stop|reboot|delete")
-    acct = svc.act(db, user.tenant_id, user.id, account_id, instance_id, action, region)
+    acct = get_account(db, user.tenant_id, account_id)
     if not acct: raise HTTPException(404, "Cloud account not found")
+    if acct.provider.value not in PROVIDERS: raise HTTPException(501, "Compute operations are not supported for this provider yet")
+    acct = svc.act(db, user.tenant_id, user.id, account_id, instance_id, action, region)
     return {"ok": True, "action": action, "instance_id": instance_id, "provider": acct.provider.value}

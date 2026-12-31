@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Session
 from ..models import CloudAccount, Provider
-from ..security import encrypt_credentials
+from ..security import encrypt_credentials, decrypt_credentials
 from ..providers import get_provider
+from ..providers.cloud_connections import test_cloud_connection
 
 def create_account(db, tenant_id, provider, name, credentials, default_region="", regions=None):
     acct = CloudAccount(tenant_id=tenant_id, provider=Provider(provider), name=name,
@@ -17,6 +18,11 @@ def get_account(db: Session, tenant_id: str, account_id: str):
         CloudAccount.tenant_id == tenant_id, CloudAccount.id == account_id).first()
 
 def test_account(db: Session, account) -> bool:
-    ok = get_provider(account).test_connection()
+    provider = account.provider.value if hasattr(account.provider, "value") else str(account.provider)
+    if provider in {"oci", "digitalocean", "cloudflare"}:
+        ok = test_cloud_connection(provider, decrypt_credentials(account.credentials_encrypted), account.default_region or "")
+    else:
+        ok = get_provider(account).test_connection()
     account.status = "connected" if ok else "error"
-    db.commit(); return ok
+    db.commit()
+    return ok
