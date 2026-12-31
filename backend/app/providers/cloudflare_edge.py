@@ -66,6 +66,10 @@ class CloudflareEdgeProvider:
     def list_dns_records(self, zone_id: str) -> list[dict]:
         if not re.fullmatch(r"[0-9a-fA-F]{32}", zone_id or ""):
             raise ValueError("A valid Cloudflare zone ID is required.")
+        zone_payload = self._get(f"/zones/{zone_id}")
+        zone_account = (zone_payload.get("result") or {}).get("account") or {}
+        if zone_account.get("id") != self.cloudflare_account_id:
+            raise ValueError("The requested zone does not belong to the connected Cloudflare account.")
         page = 1
         records = []
         while True:
