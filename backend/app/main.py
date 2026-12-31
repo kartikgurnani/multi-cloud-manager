@@ -7,6 +7,7 @@ from .config import settings
 from .database import Base, engine
 from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs
 from .rate_limit import RateLimitMiddleware
+from .security_headers import SecurityHeadersMiddleware
 
 Base.metadata.create_all(bind=engine)
 
@@ -23,6 +24,7 @@ app = FastAPI(
 )
 
 app.add_middleware(RateLimitMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings.cors_origins.split(",")],
