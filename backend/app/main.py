@@ -5,7 +5,7 @@ from sqlalchemy import text
 
 from .config import settings
 from .database import Base, engine
-from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs
+from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs, edge
 from .rate_limit import RateLimitMiddleware
 from .security_headers import SecurityHeadersMiddleware
 
@@ -42,6 +42,7 @@ routers = (
     networking.router,
     saml.router,
     jobs.router,
+    edge.router,
 )
 
 for router in routers:
