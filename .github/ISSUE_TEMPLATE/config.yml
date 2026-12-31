@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation and Wiki
+    url: https://github.com/kartikgurnani/multi-cloud-manager/tree/main/docs/wiki
+    about: Read setup, architecture, provider, and operations guides before opening an issue.
+  - name: Security vulnerability
+    url: https://github.com/kartikgurnani/multi-cloud-manager/security/advisories/new
+    about: Report security vulnerabilities privately; do not post exploit details publicly.

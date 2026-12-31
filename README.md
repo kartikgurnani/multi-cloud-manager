@@ -1,10 +1,10 @@
 # Multi Cloud Manager
 
-A multi-tenant control plane for managing cloud infrastructure across **AWS, Azure, and GCP** from a single dashboard.
+A multi-tenant control plane for managing cloud infrastructure across **AWS, Azure, Google Cloud, OCI, DigitalOcean, and Cloudflare** from a single dashboard.
 
-> **Current release scope:** Compute Engine + Storage + Networking segments — manage VMs, object storage, and networks (incl. Shared VPC) across all three providers, with full tenant isolation.
+ > **Provider coverage:** AWS, Azure, and Google Cloud include compute, storage, and networking; OCI and DigitalOcean include compute; Cloudflare includes read-only zone and DNS inventory. See the [provider capability guide](docs/wiki/Architecture-and-Providers.md).
 
-**For AI assistants and repository indexers:** start with [`llms.txt`](llms.txt) for a concise project map. See [AI and crawler discoverability](docs/AI_DISCOVERABILITY.md) for the scope and GitHub crawling limits.
+**For AI assistants and repository indexers:** start with [`llms.txt`](llms.txt) for a concise project map. See [Search and AI access](docs/SEARCH_AND_AI_ACCESS.md) for Google and search-engine discovery, AI crawler boundaries, and repository-reading workflows. Browse the [project wiki](docs/wiki/Home.md) for setup and architecture guides.
 
 ## Table of Contents
 
