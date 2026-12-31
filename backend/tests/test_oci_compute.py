@@ -10,10 +10,12 @@ class FakeSigner:
         self.kwargs = kwargs
 
 
+call_log = []
+
+
 class FakeComputeClient:
     def __init__(self, config, **kwargs):
         self.config = config
-        self.calls = []
         self.instance = SimpleNamespace(
             id="ocid1.instance.test",
             display_name="api-node",
@@ -31,13 +33,14 @@ class FakeComputeClient:
         return SimpleNamespace(data=self.instance)
 
     def instance_action(self, instance_id, action):
-        self.calls.append((instance_id, action))
+        call_log.append((instance_id, action))
 
     def terminate_instance(self, instance_id, preserve_boot_volume=False):
-        self.calls.append((instance_id, "TERMINATE", preserve_boot_volume))
+        call_log.append((instance_id, "TERMINATE", preserve_boot_volume))
 
 
 def install_fake_oci(monkeypatch):
+    call_log.clear()
     clients = []
     class ComputeFactory(FakeComputeClient):
         def __init__(self, config, **kwargs):
@@ -104,7 +107,7 @@ def test_oci_compute_get_and_lifecycle_actions(monkeypatch):
     adapter.reboot_instance("ocid1.instance.test")
     adapter.delete_instance("ocid1.instance.test")
 
-    assert clients[-1].calls == [
+    assert call_log == [
         ("ocid1.instance.test", "START"),
         ("ocid1.instance.test", "STOP"),
         ("ocid1.instance.test", "SOFTRESET"),
