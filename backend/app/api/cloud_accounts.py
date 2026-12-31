@@ -14,24 +14,31 @@ def list_accounts(user: User = Depends(get_current_user), db: Session = Depends(
 
 @router.post("", response_model=CloudAccountOut)
 def create_account(body: CloudAccountCreate, user: User = Depends(require_write_role), db: Session = Depends(get_db)):
-    if body.provider not in ("aws", "azure", "gcp"):
-        raise HTTPException(400, "provider must be aws, azure or gcp")
     return svc.create_account(db, user.tenant_id, body.provider, body.name,
                               body.credentials, body.default_region, body.regions)
 
 @router.post("/{account_id}/test")
 def test_account(account_id: str, user: User = Depends(require_write_role), db: Session = Depends(get_db)):
     acct = svc.get_account(db, user.tenant_id, account_id)
-    if not acct: raise HTTPException(404, "Cloud account not found")
+    if not acct:
+        raise HTTPException(404, "Cloud account not found")
     try:
         ok = svc.test_account(db, acct)
-    except Exception as e:
-        acct.status = "error"; db.commit()
-        raise HTTPException(400, f"Connection failed: {e}")
+    except (ValueError, RuntimeError):
+        acct.status = "error"
+        db.commit()
+        raise HTTPException(400, "Connection failed. Verify the credentials, account scope, region, and provider permissions.")
+    except Exception:
+        acct.status = "error"
+        db.commit()
+        raise HTTPException(502, "The cloud provider could not be reached. Retry after checking provider availability.")
     return {"ok": ok, "status": acct.status}
 
 @router.delete("/{account_id}")
 def delete_account(account_id: str, user: User = Depends(require_write_role), db: Session = Depends(get_db)):
     acct = svc.get_account(db, user.tenant_id, account_id)
-    if not acct: raise HTTPException(404, "Cloud account not found")
-    db.delete(acct); db.commit(); return {"deleted": account_id}
+    if not acct:
+        raise HTTPException(404, "Cloud account not found")
+    db.delete(acct)
+    db.commit()
+    return {"deleted": account_id}
