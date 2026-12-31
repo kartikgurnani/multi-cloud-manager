@@ -47,3 +47,30 @@ def test_provider_schema_accepts_new_clouds_and_rejects_unknown_provider():
         assert account.provider == provider
     with pytest.raises(ValueError):
         CloudAccountCreate(provider="unknown-cloud", name="test", credentials={})
+
+def test_oci_connection_uses_inline_signing_key(monkeypatch):
+    from types import SimpleNamespace
+    calls = {}
+    class FakeSigner:
+        def __init__(self, config, **kwargs):
+            calls["signer_config"] = config
+            calls["signer_kwargs"] = kwargs
+    class FakeIdentity:
+        def __init__(self, config, **kwargs):
+            calls["identity_config"] = config
+            calls["identity_kwargs"] = kwargs
+        def get_user(self, user_id):
+            calls["user_id"] = user_id
+    fake_oci = SimpleNamespace(
+        signer=SimpleNamespace(Signer=FakeSigner),
+        identity=SimpleNamespace(IdentityClient=FakeIdentity),
+    )
+    monkeypatch.setitem(__import__("sys").modules, "oci", fake_oci)
+    credentials = {
+        "user": "ocid1.user.test", "fingerprint": "aa:bb", "tenancy": "ocid1.tenancy.test",
+        "region": "ap-mumbai-1", "key_content": "PRIVATE KEY CONTENT", "pass_phrase": "phrase",
+    }
+    assert test_cloud_connection("oci", credentials) is True
+    assert calls["user_id"] == "ocid1.user.test"
+    assert calls["signer_kwargs"]["private_key_content"] == "PRIVATE KEY CONTENT"
+    assert calls["identity_kwargs"]["timeout"] == (5, 10)
