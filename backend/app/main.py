@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+
 from .config import settings
 from .database import Base, engine
 from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs
 from .rate_limit import RateLimitMiddleware
-from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml
 
 Base.metadata.create_all(bind=engine)
 
@@ -19,46 +21,58 @@ app = FastAPI(
     openapi_url="/openapi.json",
     docs_url="/docs",
 )
+
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
+    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",")],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-routers = (auth.router, tenants.router, cloud_accounts.router, compute.router,
-           storage.router, networking.router, saml.router)
+routers = (
+    auth.router,
+    tenants.router,
+    cloud_accounts.router,
+    compute.router,
+    storage.router,
+    networking.router,
+    saml.router,
+    jobs.router,
+)
+
 for router in routers:
-    # Keep the old paths working, but expose only the versioned contract in OpenAPI.
     app.include_router(router, prefix="/api", include_in_schema=False)
     app.include_router(router, prefix="/api/v1", include_in_schema=True)
-app = FastAPI(title=settings.app_name, version="0.4.0",
-              description="Multi-tenant multi-cloud manager — AWS, Azure & GCP. Segments: Compute Engine, Storage, Networking (Shared VPC). Auth: password + SAML SSO (Google, Entra ID, Okta, Cisco).")
-app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
-                   allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-app.add_middleware(RateLimitMiddleware)
-
-app.include_router(auth.router, prefix="/api")
-app.include_router(tenants.router, prefix="/api")
-app.include_router(cloud_accounts.router, prefix="/api")
-app.include_router(compute.router, prefix="/api")
-app.include_router(storage.router, prefix="/api")
-app.include_router(networking.router, prefix="/api")
-app.include_router(saml.router, prefix="/api")
-app.include_router(jobs.router, prefix="/api")
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok", "segments": ["compute-engine", "storage", "networking"], "providers": ["aws", "azure", "gcp"], "auth": ["password", "saml"]}
-
-@app.get("/health")
+@app.get("/health", tags=["health"])
 def health():
     return {
         "status": "ok",
         "api_versions": ["v1"],
-        "segments": ["compute-engine", "storage", "networking"],
+        "segments": ["compute-engine", "storage", "networking", "jobs"],
         "providers": ["aws", "azure", "gcp"],
         "auth": ["password", "saml"],
     }
+
+
+@app.get("/health/live", tags=["health"])
+def liveness():
+    """Indicate that the API process is running; no dependency checks."""
+    return {"status": "alive"}
+
+
+@app.get("/health/ready", tags=["health"])
+def readiness():
+    """Return 200 only when the application can reach its database."""
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except Exception:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "not_ready", "checks": {"database": "unavailable"}},
+        )
+    return {"status": "ready", "checks": {"database": "ok"}}

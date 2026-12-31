@@ -70,7 +70,7 @@ class RateLimitMiddleware:
         return count <= self.limit, max(1, (ttl + 999) // 1000), count
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope.get("method") == "OPTIONS" or scope.get("path") in {"/health", "/docs", "/openapi.json"}:
+        if scope["type"] != "http" or scope.get("method") == "OPTIONS" or scope.get("path") in {"/health", "/health/live", "/health/ready", "/docs", "/openapi.json"}:
             await self.app(scope, receive, send)
             return
 
