@@ -24,7 +24,7 @@ def test_cloudflare_zone_inventory_paginates_and_normalizes(monkeypatch):
             "type": "full",
             "plan": {"name": "Pro"},
         }]
-        return httpx.Response(200, json={
+        return httpx.Response(200, request=httpx.Request("GET", url), json={
             "success": True,
             "result": result,
             "result_info": {"total_pages": 2},
@@ -42,9 +42,9 @@ def test_cloudflare_dns_records_are_read_only_and_normalized(monkeypatch):
     zone_id = "fedcba9876543210fedcba9876543210"
     def fake_get(url, **kwargs):
         if url.endswith(f"/zones/{zone_id}"):
-            return httpx.Response(200, json={"success": True, "result": {"account": {"id": "0123456789abcdef0123456789abcdef"}}})
+            return httpx.Response(200, request=httpx.Request("GET", url), json={"success": True, "result": {"account": {"id": "0123456789abcdef0123456789abcdef"}}})
         assert url.endswith(f"/zones/{zone_id}/dns_records")
-        return httpx.Response(200, json={
+        return httpx.Response(200, request=httpx.Request("GET", url), json={
             "success": True,
             "result": [{
                 "id": "record-1", "type": "A", "name": "www.example.com",
@@ -64,3 +64,16 @@ def test_cloudflare_dns_records_are_read_only_and_normalized(monkeypatch):
 def test_cloudflare_rejects_invalid_zone_id_before_request():
     with pytest.raises(ValueError):
         provider().list_dns_records("not-a-zone")
+
+
+def test_cloudflare_rejects_zone_outside_connected_account(monkeypatch):
+    zone_id = "fedcba9876543210fedcba9876543210"
+    def fake_get(url, **kwargs):
+        return httpx.Response(
+            200,
+            request=httpx.Request("GET", url),
+            json={"success": True, "result": {"account": {"id": "ffffffffffffffffffffffffffffffff"}}},
+        )
+    monkeypatch.setattr(httpx, "get", fake_get)
+    with pytest.raises(ValueError, match="does not belong"):
+        provider().list_dns_records(zone_id)
