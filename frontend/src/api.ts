@@ -19,6 +19,8 @@ export const api = {
   accounts: () => req("/cloud-accounts"),
   createAccount: (body: any) => req("/cloud-accounts", { method: "POST", body: JSON.stringify(body) }),
   testAccount: (id: string) => req(`/cloud-accounts/${id}/test`, { method: "POST" }),
+  edgeZones: (accountId: string) => req(`/edge/zones?${new URLSearchParams({ account_id: accountId })}`),
+  edgeDnsRecords: (accountId: string, zoneId: string) => req(`/edge/dns-records?${new URLSearchParams({ account_id: accountId, zone_id: zoneId })}`),
   tenants: () => req("/tenants"),
   createTenant: (name: string) => req("/tenants", { method: "POST", body: JSON.stringify({ name }) }),
   // Storage segment
