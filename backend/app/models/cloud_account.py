@@ -10,6 +10,7 @@ class Provider(str, enum.Enum):
     oci = "oci"
     digitalocean = "digitalocean"
     cloudflare = "cloudflare"
+    alibaba = "alibaba"
 
 class CloudAccount(Base):
     """A cloud account/connection owned by exactly one tenant. Credentials stored encrypted."""
