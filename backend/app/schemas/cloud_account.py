@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, field_validator
 
-SUPPORTED_PROVIDERS = {"aws", "azure", "gcp", "oci", "digitalocean", "cloudflare", "alibaba", "hetzner"}
+SUPPORTED_PROVIDERS = {"aws", "azure", "gcp", "oci", "digitalocean", "cloudflare", "alibaba", "hetzner", "samsung_cloud"}
 
 class CloudAccountCreate(BaseModel):
     provider: str
