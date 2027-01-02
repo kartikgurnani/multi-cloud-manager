@@ -54,6 +54,8 @@ def test_server_region_filter_and_detail(monkeypatch):
     )
     adapter = provider()
     assert adapter.get_instance("123").name == "web-1"
+    assert adapter.list_instances(region="fsn1")[0].name == "web-1"
+    assert adapter.list_instances(region="nbg1") == []
 
 
 def test_server_lifecycle_actions(monkeypatch):
@@ -71,3 +73,26 @@ def test_server_lifecycle_actions(monkeypatch):
     adapter.delete_instance("123")
     assert [call[1].split("/")[-1] for call in calls] == ["poweron", "poweroff", "reboot", "123"]
     assert calls[-1][0] == "DELETE"
+
+
+
+def test_connection_validates_project_token(monkeypatch):
+    from app.providers.cloud_connections import validate_cloud_connection
+
+    calls = []
+    def fake_get(url, **kwargs):
+        calls.append((url, kwargs))
+        return response("GET", url, {"servers": []})
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    assert validate_cloud_connection("hetzner", {"token": "project-token"}) is True
+    assert calls[0][1]["headers"]["Authorization"] == "Bearer project-token"
+    assert calls[0][1]["params"] == {"page": 1, "per_page": 1}
+
+
+def test_connection_rejects_missing_token():
+    from app.providers.cloud_connections import validate_cloud_connection
+
+    import pytest
+    with pytest.raises(ValueError, match="API token"):
+        validate_cloud_connection("hetzner", {})
