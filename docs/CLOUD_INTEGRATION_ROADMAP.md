@@ -145,3 +145,8 @@ Next increments:
 Every increment must preserve tenant isolation, encrypted credentials, least-privilege access,
 sanitized errors, bounded timeouts, auditability and existing AWS/Azure/GCP behavior.
 Unsupported provider capabilities must remain explicit rather than being approximated.
+
+
+## Global provider catalogue and issue tracking
+
+The provider-by-provider planning index is maintained in [`docs/CLOUD_PROVIDER_INTEGRATION_CATALOG.md`](./CLOUD_PROVIDER_INTEGRATION_CATALOG.md). It contains a dedicated section and detailed tracking issue for every newly scoped provider, including Akamai Connected Cloud (Linode), GPU clouds, regional/sovereign providers and application platforms. Each issue must pass the signup/API/product validation gate before implementation is committed. Existing AWS, Azure, GCP, OCI, DigitalOcean and Cloudflare integrations remain in place; Alibaba Cloud account foundation is already delivered and its issue tracks subsequent service inventory.
