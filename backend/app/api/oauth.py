@@ -46,14 +46,18 @@ def oauth_login():
         raise HTTPException(503, "OIDC login is not configured")
     state = secrets.token_urlsafe(32)
     nonce = secrets.token_urlsafe(32)
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
     params = {"response_type": "code", "client_id": settings.oidc_client_id,
               "redirect_uri": settings.oidc_redirect_uri, "scope": settings.oidc_scope,
-              "state": state, "nonce": nonce}
+              "state": state, "nonce": nonce, "code_challenge": challenge, "code_challenge_method": "S256"}
     response = RedirectResponse(f"{settings.oidc_authorize_url}?{urlencode(params)}")
     response.set_cookie("mcm_oauth_state", _state(state, int(time.time()) + 600),
                         httponly=True, secure=settings.oidc_cookie_secure,
                         samesite="lax", max_age=600)
     response.set_cookie("mcm_oauth_nonce", nonce, httponly=True,
+                        secure=settings.oidc_cookie_secure, samesite="lax", max_age=600)
+    response.set_cookie("mcm_oauth_verifier", verifier, httponly=True,
                         secure=settings.oidc_cookie_secure, samesite="lax", max_age=600)
     return response
 
@@ -61,8 +65,9 @@ def oauth_login():
 async def oauth_callback(code: str = Query(...), state: str = Query(...),
                          mcm_oauth_state: str | None = Cookie(default=None),
                          mcm_oauth_nonce: str | None = Cookie(default=None),
+                         mcm_oauth_verifier: str | None = Cookie(default=None),
                          db: Session = Depends(get_db)):
-    if not mcm_oauth_state or not _verify_state(mcm_oauth_state, state) or not mcm_oauth_nonce:
+    if not mcm_oauth_state or not _verify_state(mcm_oauth_state, state) or not mcm_oauth_nonce or not mcm_oauth_verifier:
         raise HTTPException(400, "Invalid or expired OAuth state")
     if not all((settings.oidc_token_url, settings.oidc_client_id,
                 settings.oidc_client_secret, settings.oidc_redirect_uri,
@@ -75,6 +80,7 @@ async def oauth_callback(code: str = Query(...), state: str = Query(...),
                 "redirect_uri": settings.oidc_redirect_uri,
                 "client_id": settings.oidc_client_id,
                 "client_secret": settings.oidc_client_secret,
+                "code_verifier": mcm_oauth_verifier,
             })
             token_response.raise_for_status()
             token_data = token_response.json()
