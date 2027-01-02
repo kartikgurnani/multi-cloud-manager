@@ -26,6 +26,7 @@
 - [Networking](docs/NETWORKING.md): VPC/VNet, subnets, routes, firewall rules, and shared networking.
 - [OCI Compute](docs/OCI_COMPUTE.md): OCI compute adapter.
 - [DigitalOcean Compute](docs/DIGITALOCEAN_COMPUTE.md): Droplet inventory and lifecycle.
+- [Hetzner Cloud](docs/HETZNER_CLOUD.md): Hetzner server inventory and lifecycle.
 - [Cloudflare Edge](docs/CLOUDFLARE_EDGE_INVENTORY.md): zone and DNS inventory.
 - [SAML SSO](docs/SAML_SSO.md): identity-provider setup and behavior.
 - [Cloud integration roadmap](docs/CLOUD_INTEGRATION_ROADMAP.md): planned and delivered cloud capabilities.
