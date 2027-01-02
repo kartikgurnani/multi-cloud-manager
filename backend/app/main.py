@@ -6,7 +6,7 @@ from sqlalchemy import text
 from .config import settings
 from .database import Base, engine
 from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs, edge, oauth, cost_optimization
-from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs, edge, github, cdn
+from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs, edge, github, cdn, fraud_defense
 from .rate_limit import RateLimitMiddleware
 from .security_headers import SecurityHeadersMiddleware
 
@@ -48,6 +48,7 @@ routers = (
     cost_optimization.router,
     github.router,
     cdn.router,
+    fraud_defense.router,
 )
 
 for router in routers:
@@ -60,7 +61,7 @@ def health():
     return {
         "status": "ok",
         "api_versions": ["v1"],
-        "segments": ["compute-engine", "storage", "networking", "jobs", "github-control-plane", "cdn-manager"],
+        "segments": ["compute-engine", "storage", "networking", "jobs", "github-control-plane", "cdn-manager", "gcp-fraud-defense"],
         "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "hetzner", "alibaba", "baidu", "cloudflare"],
         "auth": ["local", "saml", "oidc"],
     }
