@@ -221,7 +221,7 @@ def test_alibaba_connection_rejects_missing_credentials_and_region():
         )
 
 
-def test_alibaba_is_available_for_account_onboarding_but_not_compute(client, auth, monkeypatch):
+def test_alibaba_is_available_for_account_onboarding(client, auth, monkeypatch):
     def fake_validate(provider, credentials, default_region=""):
         assert provider == "alibaba"
         assert credentials["access_key_id"] == "test-id"
@@ -256,9 +256,3 @@ def test_alibaba_is_available_for_account_onboarding_but_not_compute(client, aut
     assert networking.status_code == 200
     assert networking.json()["networks"] == []
     assert networking.json()["errors"][0]["provider"] == "alibaba"
-
-    detail = client.get(
-        f"/api/compute/instances/not-an-instance?account_id={account_id}",
-        headers=auth["headers"],
-    )
-    assert detail.status_code == 501
