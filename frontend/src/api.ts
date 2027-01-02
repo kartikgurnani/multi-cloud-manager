@@ -78,6 +78,12 @@ export const api = {
   githubPulls: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`),
   githubIssues: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues`),
   githubWorkflowRuns: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/workflow-runs`),
+  // GCP Fraud Defense (reCAPTCHA Enterprise)
+  fraudDefenseKeys: (accountId: string) => req(`/gcp/fraud-defense/keys?${new URLSearchParams({ account_id: accountId })}`),
+  fraudDefenseMetrics: (accountId: string, siteKey: string) =>
+    req(`/gcp/fraud-defense/keys/${encodeURIComponent(siteKey)}/metrics?${new URLSearchParams({ account_id: accountId })}`),
+  createFraudAssessment: (body: any) => req("/gcp/fraud-defense/assessments", { method: "POST", body: JSON.stringify(body) }),
+  annotateFraudAssessment: (body: any) => req("/gcp/fraud-defense/assessments/annotate", { method: "POST", body: JSON.stringify(body) }),
 };
 
 export const samlLoginUrl = (provider: string) => `${BASE}/api/auth/saml/${provider}/login`;
