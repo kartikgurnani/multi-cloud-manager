@@ -1,21 +1,21 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Security fixes are applied to the latest `main` branch and the latest published release. Older releases and long-lived forks are not guaranteed to receive backported fixes. This project does not currently designate a separate long-term-support release line.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+| Version | Security support |
+| --- | --- |
+| Latest published release | Supported |
+| Latest `main` | Supported |
+| Older releases | Unsupported unless a release note says otherwise |
 
-## Reporting a Vulnerability
+## Report a vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please report suspected vulnerabilities privately. Use [GitHub's private vulnerability reporting form](https://github.com/kartikgurnani/multi-cloud-manager/security/advisories/new) when it is available. Do not post exploit details in public issues, discussions, or pull requests.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Include the affected version or commit, the impact, steps to reproduce, and any proof-of-concept needed to confirm the issue. Do not include production credentials, customer data, or other people's private information.
+
+Maintainers aim to acknowledge a report within five business days and provide a status update within ten business days. If the private reporting form is unavailable, contact the maintainers through the [repository owner profile](https://github.com/kartikgurnani) and request a private disclosure channel.
+
+For confirmed reports, maintainers will assess severity, coordinate a fix and disclosure timeline with the reporter, and publish a security advisory when appropriate. Reporter credit will be included only with consent.
