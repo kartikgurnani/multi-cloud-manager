@@ -48,7 +48,7 @@ The repository already has AWS, Microsoft Azure, Google Cloud, Oracle Cloud Infr
 - **Category:** Hyperscale / AI
 - **Planned scope:** BCC, BOS, VPC, Kubernetes and AI services; validate public API coverage.
 - **Tracking issue:** [#101 — Baidu AI Cloud integration](https://github.com/kartikgurnani/multi-cloud-manager/issues/101)
-- **Implementation status:** Planned / discovery required. The issue is the source of truth for acceptance criteria and PR links.
+- **Implementation status:** BCC compute inventory, connection validation, and lifecycle actions implemented (see [BAIDU_CLOUD.md](BAIDU_CLOUD.md)). BOS, VPC, Kubernetes, and AI services remain planned under #101.
 
 ### China Unicom Cloud
 - **Category:** Regional / telecom

@@ -19,7 +19,7 @@ def get_account(db: Session, tenant_id: str, account_id: str):
 
 def test_account(db: Session, account) -> bool:
     provider = account.provider.value if hasattr(account.provider, "value") else str(account.provider)
-    if provider in {"oci", "digitalocean", "cloudflare", "alibaba", "hetzner"}:
+    if provider in {"oci", "digitalocean", "cloudflare", "alibaba", "hetzner", "baidu"}:
         ok = validate_cloud_connection(provider, decrypt_credentials(account.credentials_encrypted), account.default_region or "")
     else:
         ok = get_provider(account).test_connection()

@@ -60,11 +60,8 @@ def health():
     return {
         "status": "ok",
         "api_versions": ["v1"],
-        "segments": ["compute-engine", "storage", "networking", "jobs"],
-        "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "hetzner", "cloudflare"],
-        "auth": ["password", "saml"],
         "segments": ["compute-engine", "storage", "networking", "jobs", "github-control-plane", "cdn-manager"],
-        "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "cloudflare"],
+        "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "hetzner", "alibaba", "baidu", "cloudflare"],
         "auth": ["local", "saml", "oidc"],
     }
 
