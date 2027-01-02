@@ -56,7 +56,7 @@ def health():
         "status": "ok",
         "api_versions": ["v1"],
         "segments": ["compute-engine", "storage", "networking", "jobs"],
-        "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "cloudflare"],
+        "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "hetzner", "cloudflare"],
         "auth": ["password", "saml"],
     }
 
