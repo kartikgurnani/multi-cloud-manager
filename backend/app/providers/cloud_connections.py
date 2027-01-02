@@ -8,10 +8,27 @@ from __future__ import annotations
 import re
 import httpx
 from .alibaba_client import create_ecs_client, resolve_region
+from .baidu_client import request_bce_json, resolve_region as resolve_baidu_region
 from .samsung_cloud_client import create_samsung_cloud_client
 
 
 def validate_cloud_connection(provider: str, credentials: dict, default_region: str = "") -> bool:
+    if provider == "baidu":
+        region = resolve_baidu_region(credentials, default_region)
+        payload = request_bce_json(
+            "GET",
+            "bcc",
+            "/v2/instance",
+            credentials,
+            region=region,
+            params={"maxKeys": 1},
+            timeout=10.0,
+        )
+        instances = payload.get("instances")
+        if instances is not None and not isinstance(instances, list):
+            raise RuntimeError("Baidu AI Cloud returned an unexpected instance-list response.")
+        return True
+
     if provider == "hetzner":
         token = credentials.get("token") or credentials.get("api_token")
         if not isinstance(token, str) or not token.strip():

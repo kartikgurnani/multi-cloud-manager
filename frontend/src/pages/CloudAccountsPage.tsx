@@ -11,6 +11,7 @@ const PROVIDERS: { id: Provider; label: string; placeholder: string; regionHint:
   { id: "hetzner", label: "Hetzner Cloud", regionHint: "fsn1", placeholder: JSON.stringify({ token: "" }, null, 2) },
   { id: "cloudflare", label: "Cloudflare", regionHint: "Global", placeholder: JSON.stringify({ api_token: "", account_id: "" }, null, 2) },
   { id: "alibaba", label: "Alibaba Cloud", regionHint: "cn-hangzhou", placeholder: JSON.stringify({ access_key_id: "", access_key_secret: "", security_token: "" }, null, 2) },
+  { id: "baidu", label: "Baidu AI Cloud", regionHint: "bj", placeholder: JSON.stringify({ access_key_id: "", secret_access_key: "", security_token: "" }, null, 2) },
   { id: "samsung_cloud", label: "Samsung Cloud Platform", regionHint: "kr-west1", placeholder: JSON.stringify({ access_key_id: "", access_key_secret: "", security_token: "", environment: "s" }, null, 2) },
 ];
 

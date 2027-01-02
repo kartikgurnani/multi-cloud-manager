@@ -9,6 +9,7 @@ from .oci_compute import OciComputeProvider
 from .digitalocean_compute import DigitalOceanComputeProvider
 from .hetzner_compute import HetznerComputeProvider
 from .alibaba_compute import AlibabaComputeProvider
+from .baidu_compute import BaiduComputeProvider
 from .aws_storage import AwsStorageProvider
 from .azure_storage import AzureStorageProvider
 from .gcp_storage import GcpStorageProvider
@@ -25,6 +26,7 @@ PROVIDERS = {
     "digitalocean": DigitalOceanComputeProvider,
     "hetzner": HetznerComputeProvider,
     "alibaba": AlibabaComputeProvider,
+    "baidu": BaiduComputeProvider,
 }
 STORAGE_PROVIDERS = {"aws": AwsStorageProvider, "azure": AzureStorageProvider, "gcp": GcpStorageProvider}
 NETWORK_PROVIDERS = {"aws": AwsNetworkProvider, "azure": AzureNetworkProvider, "gcp": GcpNetworkProvider}

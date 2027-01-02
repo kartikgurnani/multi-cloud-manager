@@ -12,6 +12,7 @@ class Provider(str, enum.Enum):
     cloudflare = "cloudflare"
     alibaba = "alibaba"
     hetzner = "hetzner"
+    baidu = "baidu"
     samsung_cloud = "samsung_cloud"
 
 class CloudAccount(Base):
