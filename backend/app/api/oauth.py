@@ -72,7 +72,7 @@ async def oauth_callback(code: str = Query(...), state: str = Query(...),
         raise HTTPException(400, "Invalid or expired OAuth state")
     if not all((settings.oidc_token_url, settings.oidc_client_id,
                 settings.oidc_client_secret, settings.oidc_redirect_uri,
-                settings.oidc_jwks_url)):
+                settings.oidc_jwks_url, settings.oidc_issuer)):
         raise HTTPException(503, "OIDC login is not configured")
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
@@ -89,8 +89,8 @@ async def oauth_callback(code: str = Query(...), state: str = Query(...),
         signing_key = jwt.PyJWKClient(settings.oidc_jwks_url, timeout=5).get_signing_key_from_jwt(id_token).key
         claims = jwt.decode(id_token, signing_key, algorithms=["RS256", "ES256"],
                             audience=settings.oidc_client_id,
-                            issuer=settings.oidc_issuer or None,
-                            options={"verify_iss": bool(settings.oidc_issuer)})
+                            issuer=settings.oidc_issuer,
+                            options={"verify_iss": True})
         if claims.get("nonce") != mcm_oauth_nonce or claims.get("email_verified") is not True:
             raise ValueError("OIDC nonce or verified-email check failed")
         email = claims.get("email", "").strip().lower()
