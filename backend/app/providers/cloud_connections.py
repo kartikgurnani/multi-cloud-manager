@@ -78,6 +78,7 @@ def validate_cloud_connection(provider: str, credentials: dict, default_region: 
         except (ValueError, RuntimeError):
             raise
         except Exception:
+            # SDK exception text may include request details; never expose it to callers.
             raise RuntimeError(
                 "Alibaba Cloud ECS connection failed. Verify the credentials, region, and ecs:DescribeInstances permission."
             ) from None
@@ -92,9 +93,11 @@ def validate_cloud_connection(provider: str, credentials: dict, default_region: 
         missing = [key for key in required if not credentials.get(key)]
         if missing:
             raise ValueError("OCI credentials are missing required fields: " + ", ".join(missing))
+        # Accept key material, never a caller-controlled local filesystem path.
         config = {key: credentials[key] for key in ("user", "fingerprint", "tenancy", "region")}
         signer = oci.signer.Signer(
-            config, private_key_content=credentials["key_content"],
+            config,
+            private_key_content=credentials["key_content"],
             private_key_password=credentials.get("pass_phrase"),
         )
         identity = oci.identity.IdentityClient(config, signer=signer, timeout=(5, 10))
