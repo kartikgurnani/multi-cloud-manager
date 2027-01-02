@@ -11,6 +11,7 @@ const PROVIDERS: { id: Provider; label: string; placeholder: string; regionHint:
   { id: "hetzner", label: "Hetzner Cloud", regionHint: "fsn1", placeholder: JSON.stringify({ token: "" }, null, 2) },
   { id: "cloudflare", label: "Cloudflare", regionHint: "Global", placeholder: JSON.stringify({ api_token: "", account_id: "" }, null, 2) },
   { id: "alibaba", label: "Alibaba Cloud", regionHint: "cn-hangzhou", placeholder: JSON.stringify({ access_key_id: "", access_key_secret: "", security_token: "" }, null, 2) },
+  { id: "samsung_cloud", label: "Samsung Cloud Platform", regionHint: "kr-west1", placeholder: JSON.stringify({ access_key_id: "", access_key_secret: "", security_token: "", environment: "s" }, null, 2) },
 ];
 
 export default function CloudAccountsPage() {
@@ -32,7 +33,7 @@ export default function CloudAccountsPage() {
       load();
     } catch (err: any) { setMsg(String(err.message || err)); }
   };
-  return (<div><h1>Cloud Accounts</h1><p className="muted">Connect cloud accounts using tenant-scoped encrypted credentials. New provider support is being delivered in phases; connection validation is available before resource inventory.</p>
+  return (<div><h1>Cloud Accounts</h1><p className="muted">Connect cloud accounts using tenant-scoped encrypted credentials. Provider connection checks and resource inventory depend on each integration's current capability stage.</p>
     {msg && <div className="error">{msg}</div>}
     <table><thead><tr><th>Name</th><th>Provider</th><th>Default region</th><th>Status</th><th></th></tr></thead>
     <tbody>{accounts.map(a => (<tr key={a.id}><td>{a.name}</td><td className={`p-${a.provider}`}>{PROVIDERS.find(p => p.id === a.provider)?.label || a.provider}</td>

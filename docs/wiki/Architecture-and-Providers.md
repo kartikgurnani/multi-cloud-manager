@@ -22,6 +22,7 @@ The frontend calls the FastAPI API. API handlers authenticate the caller and sco
 | DigitalOcean | Yes | Not yet | Not yet | — |
 | Hetzner Cloud | Yes | Not yet | Not yet | — |
 | Cloudflare | — | Not yet | — | Zones and DNS (read-only) |
+| Samsung Cloud Platform | Foundation only | Foundation only | Foundation only | — |
 
 Capabilities are not interchangeable. Check the provider adapter and feature-specific documentation before assuming a lifecycle action is available.
 

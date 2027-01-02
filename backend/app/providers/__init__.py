@@ -24,10 +24,8 @@ PROVIDERS = {
     "oci": OciComputeProvider,
     "digitalocean": DigitalOceanComputeProvider,
     "hetzner": HetznerComputeProvider,
+    "alibaba": AlibabaComputeProvider,
 }
-PROVIDERS = {"aws": AwsComputeProvider, "azure": AzureComputeProvider, "gcp": GcpComputeProvider,
-             "oci": OciComputeProvider, "digitalocean": DigitalOceanComputeProvider,
-             "alibaba": AlibabaComputeProvider}
 STORAGE_PROVIDERS = {"aws": AwsStorageProvider, "azure": AzureStorageProvider, "gcp": GcpStorageProvider}
 NETWORK_PROVIDERS = {"aws": AwsNetworkProvider, "azure": AzureNetworkProvider, "gcp": GcpNetworkProvider}
 
