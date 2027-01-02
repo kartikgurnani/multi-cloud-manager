@@ -59,7 +59,7 @@ def health():
         "api_versions": ["v1"],
         "segments": ["compute-engine", "storage", "networking", "jobs"],
         "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "cloudflare"],
-        "auth": ["password", "saml", "oidc"],
+        "auth": ["local", "saml", "oidc"],
     }
 
 
