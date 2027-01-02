@@ -5,6 +5,8 @@ existing normalized compute contract.
 
 ## Account setup
 
+For PostgreSQL deployments, apply [`20270102_add_hetzner_provider.sql`](../migrations/20270102_add_hetzner_provider.sql) before deploying this version. SQLite installations need no separate migration.
+
 Create a Hetzner Cloud API token for the project and store it as the account credential
 JSON: `{"token":"YOUR_PROJECT_API_TOKEN"}`. Use the narrowest token permissions that
 match the operations enabled in the account. Credentials are encrypted by the existing
