@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     oidc_redirect_uri: str = "http://localhost:8000/api/v1/auth/oauth2/callback"
     oidc_scope: str = "openid email profile"
     oidc_cookie_secure: bool = True
+    github_token: str = ""
+    fastly_api_token: str = ""
     model_config = {"env_file": ".env", "extra": "ignore"}
 
 

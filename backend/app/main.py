@@ -6,6 +6,7 @@ from sqlalchemy import text
 from .config import settings
 from .database import Base, engine
 from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs, edge, oauth, cost_optimization
+from .api import auth, tenants, cloud_accounts, compute, storage, networking, saml, jobs, edge, github, cdn
 from .rate_limit import RateLimitMiddleware
 from .security_headers import SecurityHeadersMiddleware
 
@@ -45,6 +46,8 @@ routers = (
     edge.router,
     oauth.router,
     cost_optimization.router,
+    github.router,
+    cdn.router,
 )
 
 for router in routers:
@@ -57,7 +60,7 @@ def health():
     return {
         "status": "ok",
         "api_versions": ["v1"],
-        "segments": ["compute-engine", "storage", "networking", "jobs"],
+        "segments": ["compute-engine", "storage", "networking", "jobs", "github-control-plane", "cdn-manager"],
         "providers": ["aws", "azure", "gcp", "oci", "digitalocean", "cloudflare"],
         "auth": ["local", "saml", "oidc"],
     }

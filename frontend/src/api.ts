@@ -68,6 +68,16 @@ export const api = {
   samlProviders: () => req("/auth/saml/providers"),
   authSettings: () => req("/auth/settings"),
   updateSessionTimeout: (session_timeout_minutes: number) => req("/auth/settings/session-timeout", { method: "PUT", body: JSON.stringify({ session_timeout_minutes }) }),
+  cdnStatus: () => req("/cdn/status"),
+  cdnServices: () => req("/cdn/services"),
+  cdnDomains: (serviceId: string) => req(`/cdn/services/${encodeURIComponent(serviceId)}/domains`),
+  cdnVersions: (serviceId: string) => req(`/cdn/services/${encodeURIComponent(serviceId)}/versions`),
+  cdnPurge: (url: string) => req("/cdn/purge", { method: "POST", body: JSON.stringify({ url }) }),
+  githubStatus: () => req("/github/status"),
+  githubRepositories: () => req("/github/repositories"),
+  githubPulls: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`),
+  githubIssues: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues`),
+  githubWorkflowRuns: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/workflow-runs`),
 };
 
 export const samlLoginUrl = (provider: string) => `${BASE}/api/auth/saml/${provider}/login`;

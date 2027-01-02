@@ -30,7 +30,7 @@ export default function ComputeDashboard() {
 
   return (<div>
     <h1>Compute Engine</h1>
-    <p className="muted">Virtual machines across AWS EC2, Azure VMs and Google Compute Engine — one unified view for your tenant.</p>
+    <p className="muted">Virtual machines across AWS EC2, Azure VMs, Google Compute Engine and Alibaba ECS inventory — one unified view for your tenant.</p>
     {msg && <div className="error">{msg}</div>}
     {errors.map((e, k) => <div className="error" key={k}>Account {e.account_id} ({e.provider}): {e.error}</div>)}
     <div className="cards">
@@ -40,10 +40,11 @@ export default function ComputeDashboard() {
       <div className="card"><h3>AWS</h3><div className="big">{stats?.by_provider?.aws ?? 0}</div></div>
       <div className="card"><h3>Azure</h3><div className="big">{stats?.by_provider?.azure ?? 0}</div></div>
       <div className="card"><h3>GCP</h3><div className="big">{stats?.by_provider?.gcp ?? 0}</div></div>
+      <div className="card"><h3>Alibaba Cloud</h3><div className="big">{stats?.by_provider?.alibaba ?? 0}</div></div>
     </div>
     <div className="toolbar">
       <select value={provider} onChange={e => setProvider(e.target.value)}>
-        <option value="">All providers</option><option value="aws">AWS</option><option value="azure">Azure</option><option value="gcp">GCP</option>
+        <option value="">All providers</option><option value="aws">AWS</option><option value="azure">Azure</option><option value="gcp">GCP</option><option value="alibaba">Alibaba Cloud</option>
       </select>
       <input placeholder="Filter by region (e.g. us-east-1)…" value={region} onChange={e => setRegion(e.target.value)} />
       <input placeholder="Search name, IP or id…" value={q} onChange={e => setQ(e.target.value)} />
@@ -61,10 +62,12 @@ export default function ComputeDashboard() {
           <td>{i.region}{i.zone && i.zone !== i.region ? ` / ${i.zone}` : ""}</td>
           <td>{i.size}</td><td>{i.public_ip || "—"}</td><td>{i.private_ip || "—"}</td>
           <td>
-            <button className="ghost" onClick={() => act(i, "start")}>Start</button>
-            <button className="ghost" onClick={() => act(i, "stop")}>Stop</button>
-            <button className="ghost" onClick={() => act(i, "reboot")}>Reboot</button>
-            <button className="danger" onClick={() => act(i, "delete")}>Delete</button>
+            {i.provider === "alibaba" ? <span className="muted">Read-only</span> : <>
+              <button className="ghost" onClick={() => act(i, "start")}>Start</button>
+              <button className="ghost" onClick={() => act(i, "stop")}>Stop</button>
+              <button className="ghost" onClick={() => act(i, "reboot")}>Reboot</button>
+              <button className="danger" onClick={() => act(i, "delete")}>Delete</button>
+            </>}
           </td>
         </tr>))}</tbody></table>
     )}
