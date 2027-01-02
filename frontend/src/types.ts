@@ -11,3 +11,9 @@ export interface NetRoute { id: string; provider: Provider; account_id: string; 
 export interface FirewallRule { id: string; provider: Provider; account_id: string; name: string; network_id: string; direction: string; protocol: string; port_range: string; source: string; destination: string; action: string; priority: number | null; }
 export interface NetworkingStats { total_networks: number; shared_networks: number; by_provider: Record<string,number>; }
 export interface SharedVpcStatus { provider: Provider; network_id: string; shared: boolean; shared_with: string[]; mode: string; }
+export type CaseSeverity = "low" | "normal" | "high" | "urgent" | "critical";
+export type CaseStatus = "open" | "in_progress" | "pending_customer" | "resolved" | "closed";
+export type CaseCategory = "technical" | "billing" | "security" | "quota" | "account";
+export interface SupportCaseComment { id: string; case_id: string; author_user_id: string; author_email: string; body: string; is_internal: boolean; created_at?: string; }
+export interface SupportCase { id: string; tenant_id: string; created_by_user_id: string; account_id?: string | null; provider: string; title: string; description: string; severity: CaseSeverity; status: CaseStatus; category: CaseCategory; external_case_id?: string | null; resolution_summary?: string | null; created_at?: string; updated_at?: string; comments?: SupportCaseComment[]; }
+export interface SupportCaseStats { total: number; open: number; in_progress: number; pending_customer: number; resolved: number; closed: number; by_severity: Record<string, number>; by_provider: Record<string, number>; }

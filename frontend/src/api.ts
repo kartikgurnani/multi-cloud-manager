@@ -78,6 +78,18 @@ export const api = {
   githubPulls: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`),
   githubIssues: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues`),
   githubWorkflowRuns: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/workflow-runs`),
+  // Support & Case Management
+  supportCaseStats: () => req("/support/cases/stats"),
+  supportCases: (params: Record<string, string> = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return req(`/support/cases${qs ? `?${qs}` : ""}`);
+  },
+  supportCaseDetail: (id: string) => req(`/support/cases/${encodeURIComponent(id)}`),
+  createSupportCase: (body: any) => req("/support/cases", { method: "POST", body: JSON.stringify(body) }),
+  updateSupportCase: (id: string, body: any) => req(`/support/cases/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) }),
+  deleteSupportCase: (id: string) => req(`/support/cases/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  addSupportCaseComment: (id: string, body: string, is_internal = false) =>
+    req(`/support/cases/${encodeURIComponent(id)}/comments`, { method: "POST", body: JSON.stringify({ body, is_internal }) }),
 };
 
 export const samlLoginUrl = (provider: string) => `${BASE}/api/auth/saml/${provider}/login`;
