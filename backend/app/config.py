@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     rate_limit_window_seconds: int = 60
     rate_limit_redis_url: str = ""
     github_token: str = ""
+    fastly_api_token: str = ""
     model_config = {"env_file": ".env", "extra": "ignore"}
 
 
