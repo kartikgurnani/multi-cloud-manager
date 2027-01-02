@@ -4,7 +4,7 @@ sqlalchemy==2.0.36
 pydantic==2.10.4
 pydantic-settings==2.7.0
 PyJWT==2.15.1
-cryptography==50.0.0
+cryptography==51.0.1
 boto3==1.35.90
 azure-identity==1.19.0
 azure-mgmt-compute==32.0.0
