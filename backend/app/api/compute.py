@@ -1,4 +1,4 @@
-"""Compute Engine segment API — VMs across AWS EC2, Azure VM and GCP GCE."""
+"""Compute Engine segment API — normalized VM inventory across supported clouds."""
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from ..database import get_db
@@ -30,13 +30,18 @@ def get_instance(instance_id: str, account_id: str, region: str | None = None,
     acct = get_account(db, user.tenant_id, account_id)
     if not acct: raise HTTPException(404, "Cloud account not found")
     if acct.provider.value not in PROVIDERS: raise HTTPException(501, "Compute operations are not supported for this provider yet")
-    return get_provider(acct).get_instance(instance_id, region).to_dict()
+    try:
+        return get_provider(acct).get_instance(instance_id, region).to_dict()
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
 
 @router.post("/instances")
 def create_instance(body: InstanceCreate, user: User = Depends(require_write_role), db: Session = Depends(get_db)):
     acct = get_account(db, user.tenant_id, body.account_id)
     if not acct: raise HTTPException(404, "Cloud account not found")
     if acct.provider.value not in PROVIDERS: raise HTTPException(501, "Compute operations are not supported for this provider yet")
+    if not getattr(PROVIDERS[acct.provider.value], "supports_mutations", True):
+        raise HTTPException(501, "Instance creation is not supported for this provider yet")
     inst = get_provider(acct).create_instance(region=body.region, name=body.name,
         size=body.size, image=body.image, tags=body.tags)
     svc._audit(db, user.tenant_id, user.id, "compute.create", acct.provider.value, inst.id, {"name": body.name})
@@ -50,5 +55,7 @@ def instance_action(instance_id: str, action: str, account_id: str, region: str 
     acct = get_account(db, user.tenant_id, account_id)
     if not acct: raise HTTPException(404, "Cloud account not found")
     if acct.provider.value not in PROVIDERS: raise HTTPException(501, "Compute operations are not supported for this provider yet")
+    if not getattr(PROVIDERS[acct.provider.value], "supports_mutations", True):
+        raise HTTPException(501, "Instance lifecycle actions are not supported for this provider yet")
     acct = svc.act(db, user.tenant_id, user.id, account_id, instance_id, action, region)
     return {"ok": True, "action": action, "instance_id": instance_id, "provider": acct.provider.value}

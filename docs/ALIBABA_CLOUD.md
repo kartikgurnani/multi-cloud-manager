@@ -1,6 +1,6 @@
 # Alibaba Cloud integration foundation
 
-This is the first, account-foundation increment for Alibaba Cloud. It allows a tenant to save an Alibaba Cloud account and test its credentials with one read-only ECS request. It does **not** yet list or manage ECS instances, OSS buckets, VPCs, vSwitches, routes, or security groups. The compute, storage, and networking APIs continue to report those capabilities as unavailable until their respective adapters are implemented.
+Alibaba Cloud supports tenant-scoped account setup and read-only ECS inventory discovery, instance listing, and detail lookup. ECS lifecycle actions and creation, OSS buckets, VPCs, vSwitches, routes, and security groups are not implemented in this increment.
 
 ## Account configuration
 
@@ -16,11 +16,11 @@ Choose **Alibaba Cloud** in Cloud Accounts, set the default ECS region (for exam
 
 `security_token` is optional for long-lived AccessKey credentials and should be supplied for temporary STS credentials. Credentials are encrypted by the existing tenant-scoped credential vault and are not returned by the account API. Custom endpoints are not accepted; the ECS endpoint is derived from the validated region.
 
-Use a dedicated RAM user or short-lived credentials with least privilege. The connection test calls `DescribeInstances` with `MaxResults=10` (the API's minimum page size); the result is discarded and never returned to callers. The check performs no mutations and requires `ecs:DescribeInstances` in the selected region. Use Alibaba Cloud's ECS read-only policy or a narrower custom policy. Avoid root-account AccessKeys.
+Use a dedicated RAM user or short-lived credentials with least privilege. Both the connection test and inventory reader use the read-only `DescribeInstances` API, which requires `ecs:DescribeInstances` in the selected region. The inventory adapter paginates with `MaxResults=100` and maps ECS IDs, names, states, region/zone, instance type, IP addresses, and tags into the shared compute model. Avoid root-account AccessKeys.
 
 ## Current scope and follow-up
 
-The provider is intentionally not registered as an active compute, object-storage, or network adapter yet. Saving and testing an account should work; compute inventory and actions, OSS, and networking require later provider-segment PRs. This follows the phased rollout in [the provider expansion plan](PROVIDER_EXPANSION_PLAN.md): account foundation first, then ECS read-only discovery, then OSS and VPC/vSwitch networking.
+Alibaba ECS is registered for compute reads only. The UI marks Alibaba rows as read-only, and attempts to create or change instances return HTTP 501. OSS and networking remain unavailable and require later provider-segment PRs. This follows the phased rollout in [the provider expansion plan](PROVIDER_EXPANSION_PLAN.md): account foundation, ECS read-only discovery, then OSS and VPC/vSwitch networking.
 
 Existing PostgreSQL installations must apply [`20270101_add_alibaba_provider.sql`](../migrations/20270101_add_alibaba_provider.sql) before deploying this version. SQLite uses the expanded enum on table creation and needs no separate migration.
 
