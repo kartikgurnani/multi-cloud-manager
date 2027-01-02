@@ -1,6 +1,6 @@
 # Multi Cloud Manager Wiki
 
-Welcome to the documentation hub for Multi Cloud Manager, a multi-tenant control plane for managing cloud resources across AWS, Azure, Google Cloud, OCI, DigitalOcean, and Cloudflare.
+Welcome to the documentation hub for Multi Cloud Manager, a multi-tenant control plane for managing cloud resources across AWS, Azure, Google Cloud, OCI, DigitalOcean, Hetzner Cloud, and Cloudflare.
 
 > This wiki is maintained in the main repository under `docs/wiki/` so documentation changes are reviewed, versioned, and released with code. GitHub's separate Wiki feature is not required.
 
@@ -22,6 +22,7 @@ Welcome to the documentation hub for Multi Cloud Manager, a multi-tenant control
 | Networking | [Networking](../NETWORKING.md) |
 | OCI compute | [OCI Compute](../OCI_COMPUTE.md) |
 | DigitalOcean compute | [DigitalOcean Compute](../DIGITALOCEAN_COMPUTE.md) |
+| Hetzner Cloud compute | [Hetzner Cloud](../HETZNER_CLOUD.md) |
 | Cloudflare zones and DNS | [Cloudflare Edge inventory](../CLOUDFLARE_EDGE_INVENTORY.md) |
 | SAML SSO | [SAML SSO](../SAML_SSO.md) |
 | Session management | [Session timeouts](../SESSION_TIMEOUTS.md) |

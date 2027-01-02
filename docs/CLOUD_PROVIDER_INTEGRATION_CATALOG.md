@@ -77,8 +77,8 @@ The repository already has AWS, Microsoft Azure, Google Cloud, Oracle Cloud Infr
 ### Hetzner Cloud
 - **Category:** Developer IaaS
 - **Planned scope:** Projects, locations, servers, volumes, networks, firewalls, load balancers and IPs.
-- **Tracking issue:** [#106 — Hetzner Cloud integration](https://github.com/kartikgurnani/multi-cloud-manager/issues/106)
-- **Implementation status:** Planned / discovery required. The issue is the source of truth for acceptance criteria and PR links.
+- **Tracking issue:** [#84 — Hetzner Cloud integration](https://github.com/kartikgurnani/multi-cloud-manager/issues/84)
+- **Implementation status:** Compute inventory and server lifecycle adapter implemented in the linked PR; volumes, networks, firewalls, load balancers, IPs and pricing remain planned.
 
 ### OVHcloud
 - **Category:** European hyperscaler

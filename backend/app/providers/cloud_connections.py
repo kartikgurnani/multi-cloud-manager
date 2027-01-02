@@ -11,6 +11,24 @@ from .alibaba_client import create_ecs_client, resolve_region
 
 
 def validate_cloud_connection(provider: str, credentials: dict, default_region: str = "") -> bool:
+    if provider == "hetzner":
+        token = credentials.get("token") or credentials.get("api_token")
+        if not isinstance(token, str) or not token.strip():
+            raise ValueError("Hetzner Cloud requires an API token.")
+        response = httpx.get(
+            "https://api.hetzner.cloud/v1/servers",
+            headers={"Authorization": f"Bearer {token.strip()}", "Accept": "application/json"},
+            params={"page": 1, "per_page": 1},
+            timeout=10.0,
+        )
+        if response.status_code in (401, 403):
+            raise ValueError("Hetzner Cloud rejected the token or its permissions.")
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload.get("servers"), list):
+            raise RuntimeError("Hetzner Cloud returned an unexpected server-list response.")
+        return True
+
     if provider == "digitalocean":
         token = credentials.get("token") or credentials.get("access_token")
         if not isinstance(token, str) or not token.strip():

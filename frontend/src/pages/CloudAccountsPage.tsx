@@ -8,6 +8,7 @@ const PROVIDERS: { id: Provider; label: string; placeholder: string; regionHint:
   { id: "gcp", label: "Google Cloud", regionHint: "us-central1", placeholder: JSON.stringify({ project_id: "", service_account_info: {} }, null, 2) },
   { id: "oci", label: "Oracle Cloud Infrastructure", regionHint: "ap-mumbai-1", placeholder: JSON.stringify({ user: "", fingerprint: "", tenancy: "", region: "ap-mumbai-1", key_content: "", pass_phrase: "" }, null, 2) },
   { id: "digitalocean", label: "DigitalOcean", regionHint: "blr1", placeholder: JSON.stringify({ token: "" }, null, 2) },
+  { id: "hetzner", label: "Hetzner Cloud", regionHint: "fsn1", placeholder: JSON.stringify({ token: "" }, null, 2) },
   { id: "cloudflare", label: "Cloudflare", regionHint: "Global", placeholder: JSON.stringify({ api_token: "", account_id: "" }, null, 2) },
   { id: "alibaba", label: "Alibaba Cloud", regionHint: "cn-hangzhou", placeholder: JSON.stringify({ access_key_id: "", access_key_secret: "", security_token: "" }, null, 2) },
 ];
