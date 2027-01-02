@@ -9,6 +9,7 @@ import CloudAccountsPage from "./pages/CloudAccountsPage";
 import TenantsPage from "./pages/TenantsPage";
 import AuthenticationSettingsPage from "./pages/AuthenticationSettingsPage";
 import CloudflareEdgeDashboard from "./pages/CloudflareEdgeDashboard";
+import GitHubControlPlane from "./pages/GitHubControlPlane";
 
 export default function App() {
   const [authed, setAuthed] = useState(!!localStorage.getItem("mcm_token"));
@@ -55,12 +56,13 @@ export default function App() {
         <button className={page === "storage" ? "active" : ""} onClick={() => setPage("storage")}>Storage</button>
         <button className={page === "networking" ? "active" : ""} onClick={() => setPage("networking")}>Networking</button>
         <button className={page === "edge" ? "active" : ""} onClick={() => setPage("edge")}>Cloudflare Edge</button>
+        <button className={page === "github" ? "active" : ""} onClick={() => setPage("github")}>GitHub Control Plane</button>
         <button className={page === "accounts" ? "active" : ""} onClick={() => setPage("accounts")}>Cloud Accounts</button>
         <button className={page === "tenants" ? "active" : ""} onClick={() => setPage("tenants")}>Tenants</button>
         <button className={page === "auth-settings" ? "active" : ""} onClick={() => setPage("auth-settings")}>Authentication</button>
         <span className="muted" style={{ fontSize: 13, alignSelf: "center" }}>via {getAuthProvider()}</span>
         <button onClick={logout}>Log out</button>
       </nav></header>
-    <main>{page === "compute" && <ComputeDashboard />}{page === "storage" && <StorageDashboard />}{page === "networking" && <NetworkingDashboard />}{page === "edge" && <CloudflareEdgeDashboard />}{page === "accounts" && <CloudAccountsPage />}{page === "tenants" && <TenantsPage />}{page === "auth-settings" && <AuthenticationSettingsPage />}</main>
+    <main>{page === "compute" && <ComputeDashboard />}{page === "storage" && <StorageDashboard />}{page === "networking" && <NetworkingDashboard />}{page === "edge" && <CloudflareEdgeDashboard />}{page === "github" && <GitHubControlPlane />}{page === "accounts" && <CloudAccountsPage />}{page === "tenants" && <TenantsPage />}{page === "auth-settings" && <AuthenticationSettingsPage />}</main>
   </div>);
 }

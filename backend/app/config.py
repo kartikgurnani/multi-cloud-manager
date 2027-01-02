@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     rate_limit_requests: int = 120
     rate_limit_window_seconds: int = 60
     rate_limit_redis_url: str = ""
+    github_token: str = ""
     model_config = {"env_file": ".env", "extra": "ignore"}
 
 
