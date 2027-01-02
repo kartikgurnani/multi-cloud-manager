@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 
 import httpx
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
@@ -59,8 +59,8 @@ def oauth_login():
 
 @router.get("/callback", response_model=TokenResponse)
 async def oauth_callback(code: str = Query(...), state: str = Query(...),
-                         mcm_oauth_state: str | None = None,
-                         mcm_oauth_nonce: str | None = None,
+                         mcm_oauth_state: str | None = Cookie(default=None),
+                         mcm_oauth_nonce: str | None = Cookie(default=None),
                          db: Session = Depends(get_db)):
     if not mcm_oauth_state or not _verify_state(mcm_oauth_state, state) or not mcm_oauth_nonce:
         raise HTTPException(400, "Invalid or expired OAuth state")
