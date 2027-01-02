@@ -11,6 +11,24 @@ from .alibaba_client import create_ecs_client, resolve_region
 
 
 def validate_cloud_connection(provider: str, credentials: dict, default_region: str = "") -> bool:
+    if provider == "hetzner":
+        token = credentials.get("token") or credentials.get("api_token")
+        if not isinstance(token, str) or not token.strip():
+            raise ValueError("Hetzner Cloud requires an API token.")
+        response = httpx.get(
+            "https://api.hetzner.cloud/v1/servers",
+            headers={"Authorization": f"Bearer {token.strip()}", "Accept": "application/json"},
+            params={"page": 1, "per_page": 1},
+            timeout=10.0,
+        )
+        if response.status_code in (401, 403):
+            raise ValueError("Hetzner Cloud rejected the token or its permissions.")
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload.get("servers"), list):
+            raise RuntimeError("Hetzner Cloud returned an unexpected server-list response.")
+        return True
+
     if provider == "digitalocean":
         token = credentials.get("token") or credentials.get("access_token")
         if not isinstance(token, str) or not token.strip():
@@ -60,7 +78,6 @@ def validate_cloud_connection(provider: str, credentials: dict, default_region: 
         except (ValueError, RuntimeError):
             raise
         except Exception:
-            # SDK exception text may include request details; never expose it to callers.
             raise RuntimeError(
                 "Alibaba Cloud ECS connection failed. Verify the credentials, region, and ecs:DescribeInstances permission."
             ) from None
@@ -75,11 +92,9 @@ def validate_cloud_connection(provider: str, credentials: dict, default_region: 
         missing = [key for key in required if not credentials.get(key)]
         if missing:
             raise ValueError("OCI credentials are missing required fields: " + ", ".join(missing))
-        # Accept key material, never a caller-controlled local filesystem path.
         config = {key: credentials[key] for key in ("user", "fingerprint", "tenancy", "region")}
         signer = oci.signer.Signer(
-            config,
-            private_key_content=credentials["key_content"],
+            config, private_key_content=credentials["key_content"],
             private_key_password=credentials.get("pass_phrase"),
         )
         identity = oci.identity.IdentityClient(config, signer=signer, timeout=(5, 10))
