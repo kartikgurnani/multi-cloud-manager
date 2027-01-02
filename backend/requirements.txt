@@ -16,6 +16,7 @@ google-cloud-compute==1.29.0
 google-cloud-storage==2.19.0
 google-auth==2.36.0
 oci>=2.130,<3
+alibabacloud_ecs20140526==7.13.3
 psycopg2-binary==2.9.10
 httpx==0.28.1
 pytest==9.0.3

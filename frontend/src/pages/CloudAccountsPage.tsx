@@ -9,6 +9,7 @@ const PROVIDERS: { id: Provider; label: string; placeholder: string; regionHint:
   { id: "oci", label: "Oracle Cloud Infrastructure", regionHint: "ap-mumbai-1", placeholder: JSON.stringify({ user: "", fingerprint: "", tenancy: "", region: "ap-mumbai-1", key_content: "", pass_phrase: "" }, null, 2) },
   { id: "digitalocean", label: "DigitalOcean", regionHint: "blr1", placeholder: JSON.stringify({ token: "" }, null, 2) },
   { id: "cloudflare", label: "Cloudflare", regionHint: "Global", placeholder: JSON.stringify({ api_token: "", account_id: "" }, null, 2) },
+  { id: "alibaba", label: "Alibaba Cloud", regionHint: "cn-hangzhou", placeholder: JSON.stringify({ access_key_id: "", access_key_secret: "", security_token: "" }, null, 2) },
 ];
 
 export default function CloudAccountsPage() {

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 import httpx
+from .alibaba_client import create_ecs_client, resolve_region
 
 
 def validate_cloud_connection(provider: str, credentials: dict, default_region: str = "") -> bool:
@@ -42,6 +43,27 @@ def validate_cloud_connection(provider: str, credentials: dict, default_region: 
         payload = response.json()
         if payload.get("success") is not True:
             raise ValueError("Cloudflare could not validate the account and token permissions.")
+        return True
+
+    if provider == "alibaba":
+        region = resolve_region(credentials, default_region)
+        try:
+            from alibabacloud_ecs20140526 import models as ecs_models
+            from alibabacloud_tea_util import models as tea_models
+        except ImportError as exc:
+            raise RuntimeError("Alibaba Cloud ECS support requires the configured ECS Python SDK dependencies.") from exc
+        try:
+            client = create_ecs_client(credentials, region)
+            request = ecs_models.DescribeInstancesRequest(region_id=region, max_results=10)
+            runtime = tea_models.RuntimeOptions(connect_timeout=5000, read_timeout=10000)
+            client.describe_instances_with_options(request, runtime)
+        except (ValueError, RuntimeError):
+            raise
+        except Exception:
+            # SDK exception text may include request details; never expose it to callers.
+            raise RuntimeError(
+                "Alibaba Cloud ECS connection failed. Verify the credentials, region, and ecs:DescribeInstances permission."
+            ) from None
         return True
 
     if provider == "oci":
