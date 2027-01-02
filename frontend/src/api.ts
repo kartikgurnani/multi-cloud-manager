@@ -68,6 +68,11 @@ export const api = {
   samlProviders: () => req("/auth/saml/providers"),
   authSettings: () => req("/auth/settings"),
   updateSessionTimeout: (session_timeout_minutes: number) => req("/auth/settings/session-timeout", { method: "PUT", body: JSON.stringify({ session_timeout_minutes }) }),
+  githubStatus: () => req("/github/status"),
+  githubRepositories: () => req("/github/repositories"),
+  githubPulls: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`),
+  githubIssues: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues`),
+  githubWorkflowRuns: (owner: string, repo: string) => req(`/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/workflow-runs`),
 };
 
 export const samlLoginUrl = (provider: string) => `${BASE}/api/auth/saml/${provider}/login`;
