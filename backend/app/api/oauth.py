@@ -24,15 +24,16 @@ router = APIRouter(prefix="/auth/oauth2", tags=["oauth2"])
 def _state(value: str, expires: int) -> str:
     payload = f"{value}.{expires}"
     sig = hmac.new(settings.secret_key.encode(), payload.encode(), hashlib.sha256).digest()
-    return base64.urlsafe_b64encode(payload.encode() + b"." + sig).decode().rstrip("=")
+    encoded_sig = base64.urlsafe_b64encode(sig).decode().rstrip("=")
+    return base64.urlsafe_b64encode(f"{payload}.{encoded_sig}".encode()).decode().rstrip("=")
 
 def _verify_state(cookie: str, supplied: str) -> bool:
     try:
         raw = base64.urlsafe_b64decode(cookie + "=" * (-len(cookie) % 4))
-        value, expires, sig = raw.rsplit(b".", 2)
-        payload = value + b"." + expires
-        expected = hmac.new(settings.secret_key.encode(), payload, hashlib.sha256).digest()
-        return (hmac.compare_digest(value.decode(), supplied)
+        value, expires, sig = raw.decode().split(".", 2)
+        payload = f"{value}.{expires}"
+        expected = base64.urlsafe_b64encode(hmac.new(settings.secret_key.encode(), payload.encode(), hashlib.sha256).digest()).decode().rstrip("=")
+        return (hmac.compare_digest(value, supplied)
                 and hmac.compare_digest(sig, expected)
                 and int(expires) >= int(time.time()))
     except Exception:
