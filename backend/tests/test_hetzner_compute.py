@@ -48,10 +48,12 @@ def test_server_inventory_paginates_and_normalizes(monkeypatch):
 
 
 def test_server_region_filter_and_detail(monkeypatch):
-    monkeypatch.setattr(
-        httpx, "request",
-        lambda method, url, **kwargs: response(method, url, {"server": server()}),
-    )
+    def fake_request(method, url, **kwargs):
+        if url.endswith("/servers/123"):
+            return response(method, url, {"server": server()})
+        return response(method, url, {"servers": [server()]})
+
+    monkeypatch.setattr(httpx, "request", fake_request)
     adapter = provider()
     assert adapter.get_instance("123").name == "web-1"
     assert adapter.list_instances(region="fsn1")[0].name == "web-1"

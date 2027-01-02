@@ -9,6 +9,7 @@ import re
 import httpx
 from .alibaba_client import create_ecs_client, resolve_region
 from .baidu_client import request_bce_json, resolve_region as resolve_baidu_region
+from .samsung_cloud_client import create_samsung_cloud_client
 
 
 def validate_cloud_connection(provider: str, credentials: dict, default_region: str = "") -> bool:
@@ -100,6 +101,14 @@ def validate_cloud_connection(provider: str, credentials: dict, default_region: 
                 "Alibaba Cloud ECS connection failed. Verify the credentials, region, and ecs:DescribeInstances permission."
             ) from None
         return True
+
+    if provider == "samsung_cloud":
+        # Constructing the client validates local fields only. Do not report a
+        # successful connection until an official low-risk verification call exists.
+        create_samsung_cloud_client(credentials, default_region)
+        raise RuntimeError(
+            "Samsung Cloud Platform live credential validation is not yet implemented. No API request was made."
+        )
 
     if provider == "oci":
         try:

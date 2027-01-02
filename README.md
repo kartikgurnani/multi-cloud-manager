@@ -2,13 +2,18 @@
 
 A multi-tenant control plane for managing cloud infrastructure across **AWS, Azure, Google Cloud, OCI, DigitalOcean, Hetzner Cloud, and Cloudflare** from a single dashboard.
 
- > **Provider coverage:** AWS, Azure, and Google Cloud include compute, storage, and networking; OCI, DigitalOcean, and Hetzner Cloud include compute; Cloudflare includes read-only zone and DNS inventory. See the [provider capability guide](docs/wiki/Architecture-and-Providers.md).
+ > **Provider coverage:** AWS, Azure, and Google Cloud include compute, storage, and networking; OCI, DigitalOcean, and Hetzner Cloud include compute; Alibaba Cloud includes read-only ECS inventory; Cloudflare includes read-only zone and DNS inventory. Samsung Cloud Platform has an API foundation only; see the [provider capability guide](docs/wiki/Architecture-and-Providers.md).
+
+## Samsung Cloud Platform support
+
+The Samsung Cloud Platform foundation provides tenant-scoped credential storage and a generic HMAC-signed Open API client. It covers the API transport needed to build adapters across SCP service families, but service-specific inventory, connection verification, and resource actions are not yet implemented. See the [Samsung Cloud Platform integration guide](docs/SAMSUNG_CLOUD_PLATFORM.md) for supported API categories and current limits.
 
 **For AI assistants and repository indexers:** start with [`llms.txt`](llms.txt) for a concise project map. See [Search and AI access](docs/SEARCH_AND_AI_ACCESS.md) for Google and search-engine discovery, AI crawler boundaries, and repository-reading workflows. Browse the [project wiki](docs/wiki/Home.md) for setup and architecture guides.
 
 ## Table of Contents
 
 - [Features](#features)
+- [Samsung Cloud Platform support](#samsung-cloud-platform-support)
 - [Architecture](#architecture)
 - [Repository layout](#repository-layout)
 - [Prerequisites](#prerequisites)
